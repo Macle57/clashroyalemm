@@ -169,7 +169,7 @@ python -m venv .venv
 .venv/bin/pip install -r requirements.txt</code></pre>
         <p>On Windows, use <code>.venv\Scripts\pip</code> for the install step. Activate the virtual environment before continuing.</p>
         <h4>Download the tables and verify the headlines</h4>
-        <p>The downloader verifies checksums. Analysis takes ~30 min and rewrites <code>results/</code>. The last command compares the results with the published numbers.</p>
+        <p>The downloader verifies checksums. Analysis takes about an hour and rewrites <code>results/</code>. The last command compares the results with the published numbers.</p>
         <pre><code>python tools/download_data.py
 python pipeline/run.py analyze
 python tools/check_headlines.py</code></pre>

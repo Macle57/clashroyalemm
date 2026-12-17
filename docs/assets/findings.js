@@ -134,7 +134,7 @@ const study = {
   "ranked_modes": {
     "rows": [
       {"mode": "Trophy Road (main ladder)", "battles": 67045, "bot_pct": 46.2, "note": "ci 45.9-46.6"},
-      {"mode": "Seasonal Trophy Road (14k+)", "battles": 14100, "bot_pct": 14.4, "lo": 13.8, "hi": 15.0, "note": "29% at 14,000-14,099, ~5-9% higher up; bots here keep long logs, but the ladder fingerprint still catches 1,824/1,824 with 0/1,716 false positives"},
+      {"mode": "Seasonal Trophy Road (14k+)", "battles": 14140, "bot_pct": 14.4, "lo": 13.8, "hi": 15.0, "note": "29% at 14,000-14,099, ~5-9% higher up; bots here keep long logs, but the ladder fingerprint still catches 1,824/1,824 with 0/1,716 false positives"},
       {"mode": "Path of Legends", "battles": 34152, "bot_pct": 0, "note": "0 in every league; upper CI 0.011%; matches BotsEnabled=false in trails.toml"},
       {"mode": "Royal Duel", "battles": 869, "bot_pct": 0, "note": "upper CI 0.42%"}
     ],

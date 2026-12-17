@@ -225,7 +225,7 @@ put("sample", `<p>${study.meta.data_window}.</p>
   details("How players and battles were selected", `<p>${sample.method}</p>`))
 
 const datasets = [
-  ["clashroyalemm-tables-v1.zip", "~70 MB", "All tables below except the raw cache, in one zip"],
+  ["clashroyalemm-tables-v1.zip", "58 MB", "Every Parquet table, the model parameters and the crawl state in one zip (not the CSV copies or the raw cache)"],
   ["claims_battles.parquet", "6 MB", "Main analysis table of 67,045 Trophy Road battles. One row per player and battle with opponent bot label, streak and deck strength."],
   ["battles.parquet", "7 MB", "All parsed ladder battles before filtering (68,361 rows), including both decks"],
   ["opps.parquet", "5 MB", "63,983 opponents with profile and battle-log reciprocity features"],
@@ -234,9 +234,10 @@ const datasets = [
   ["ranked_battles.parquet", "6 MB", "51,974 Path of Legends, Seasonal and Royal Duel battles with labels and streaks"],
   ["ranked_battles_raw.parquet ranked_opps.parquet ranked_focal.parquet", "9 MB", "Ranked inputs before analysis"],
   ["matchup_base.parquet matchup_scores.parquet matchup_params.json matchup_params.npz", "13 MB", "Matchup-model inputs, out-of-fold scores and fitted parameters"],
+  ["matchup_streak_null.npz", "1 MB", "Permutation null distributions from the counter-matchmaking test"],
   ["reference_profiles.parquet", "<1 MB", "The 1,000 clearly real reference accounts used to check false positives"],
   ["crawl.sqlite ranked_crawl.sqlite reference.sqlite", "26 MB", "Crawl state documenting how each player entered the sample"],
-  ["claims_battles.csv.gz ranked_battles.csv.gz labels.csv.gz", "~25 MB", "Main tables as gzipped CSV for spreadsheets"],
+  ["claims_battles.csv.gz ranked_battles.csv.gz labels.csv.gz", "16 MB", "Main tables as gzipped CSV for spreadsheets"],
   ["cache.sqlite", "1.5 GB", "Every raw API response (106k) for rebuilding the tables from scratch"],
   ["SHA256SUMS.txt", "—", "Checksums"]
 ]
