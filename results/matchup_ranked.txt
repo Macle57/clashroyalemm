@@ -1,0 +1,49 @@
+# Streak vs expected matchup in ranked modes
+Source: data/ranked_battles.parquet, 51974 rows (final ranked crawl).
+
+==========================================================================================
+## Path of Legends: 34152 battles, 1614 players, bot opponents 0
+Cells: league x opponent type x 24-h block
+
+human opponents: 29341 battles with an uncensored streak and >=1 comparison opponent; 1499 players; streaks: {-5.0: 838, -4.0: 725, -3.0: 1475, -2.0: 3238, -1.0: 7355, 1.0: 7385, 2.0: 3897, 3.0: 2018, 4.0: 1074, 5.0: 1336}
+| score | slope per streak step (cluster SE) | permutation p | W3+ minus L3+ (SE) | mean excess |
+|---|---|---|---|---|
+| card | +0.0052 (0.0182) | 0.774 | +0.061 (0.168) | +0.0254 |
+| card_int | +0.0001 (0.0003) | 0.750 | +0.001 (0.003) | +0.0011 |
+| arch | -0.0002 (0.0100) | 0.975 | +0.000 (0.095) | +0.0076 |
+| rule | -0.0049 (0.0030) | 0.100 | -0.029 (0.027) | +0.0002 |
+| opp_str | -0.0001 (0.0006) | 0.785 | -0.002 (0.005) | +0.0000 |
+| hard_counter | +0.0005 (0.0007) | 0.515 | +0.004 (0.007) | -0.0003 |
+| hard_fav | +0.0010 (0.0008) | 0.201 | +0.008 (0.008) | +0.0014 |
+  MDE (80% power) for the card slope: 0.050 pp per step = 0.50 pp from L5+ to W5+
+  bot opponents: only 0 usable battles, skipped
+
+==========================================================================================
+## Seasonal Trophy Road (14k+): 14140 battles, 764 players, bot opponents 2035
+Cells: opponent type x 200-trophy bin x 24-h block
+
+human opponents: 9890 battles with an uncensored streak and >=1 comparison opponent; 652 players; streaks: {-5.0: 43, -4.0: 98, -3.0: 300, -2.0: 908, -1.0: 2589, 1.0: 2647, 2.0: 1506, 3.0: 860, 4.0: 441, 5.0: 498}
+| score | slope per streak step (cluster SE) | permutation p | W3+ minus L3+ (SE) | mean excess |
+|---|---|---|---|---|
+| card | +0.0096 (0.0379) | 0.794 | +0.126 (0.411) | +0.0662 |
+| card_int | +0.0007 (0.0007) | 0.330 | +0.006 (0.007) | -0.0006 |
+| arch | +0.0083 (0.0194) | 0.672 | +0.193 (0.205) | -0.0198 |
+| rule | -0.0098 (0.0056) | 0.084 | -0.058 (0.062) | +0.0089 |
+| opp_str | +0.0002 (0.0012) | 0.876 | -0.000 (0.013) | -0.0033 |
+| hard_counter | -0.0012 (0.0016) | 0.398 | -0.016 (0.017) | -0.0050 |
+| hard_fav | -0.0008 (0.0016) | 0.631 | -0.013 (0.018) | +0.0037 |
+  MDE (80% power) for the card slope: 0.105 pp per step = 1.05 pp from L5+ to W5+
+
+bot opponents: 1718 battles with an uncensored streak and >=1 comparison opponent; 369 players; streaks: {-5.0: 51, -4.0: 71, -3.0: 153, -2.0: 323, -1.0: 517, 1.0: 421, 2.0: 136, 3.0: 29, 4.0: 12, 5.0: 5}
+| score | slope per streak step (cluster SE) | permutation p | W3+ minus L3+ (SE) | mean excess |
+|---|---|---|---|---|
+| card | -0.0765 (0.1127) | 0.492 | -1.229 (1.302) | -0.1026 |
+| card_int | -0.0004 (0.0017) | 0.853 | -0.012 (0.017) | -0.0024 |
+| arch | +0.0793 (0.0577) | 0.139 | -0.118 (0.557) | -0.0707 |
+| rule | -0.0273 (0.0142) | 0.043 | +0.114 (0.190) | +0.0254 |
+| opp_str | +0.0028 (0.0035) | 0.408 | +0.038 (0.044) | +0.0015 |
+| hard_counter | -0.0013 (0.0033) | 0.714 | +0.001 (0.039) | -0.0001 |
+| hard_fav | -0.0068 (0.0053) | 0.212 | -0.121 (0.065) | -0.0031 |
+  MDE (80% power) for the card slope: 0.304 pp per step = 3.04 pp from L5+ to W5+
+
+Total runtime 1492s

@@ -1,0 +1,8 @@
+build,column,value
+17.456.261206,Name,BotBattle
+17.456.261206,CardLevelAdjustment,Ladder
+17.456.261206,DeckSelection,Collection
+17.456.261206,BattleTimeline,Default
+17.456.261206,Players,PvBot
+17.456.261206,ValidLadderMode,true
+17.456.261206,NoDraws,true

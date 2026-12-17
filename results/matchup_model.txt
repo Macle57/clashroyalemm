@@ -1,0 +1,164 @@
+# Matchup model (main Trophy Road ladder)
+
+Battles: 67014 (36039 vs humans, 30975 vs bots), focal players 3188
+Archetypes (25): Bridge Spam, Electro Giant, Elixir Golem, Giant Beatdown, Goblin Drill, Golem, Graveyard, Hog Cycle, Hog Midrange, Hybrid, Lava/Balloon, Log Bait, Mega Knight, Miner Control, Mortar, Other, Pekka, Pekka Bridge Spam, Ram Rider, Royal Giant, Royal Hogs, Sparky, Splashyard, Undefined (no win condition), X-Bow
+Cards: 124 base, 188 tokens incl. evo/hero; card pairs: 7626
+design built in 14s
+fitting 230 fold models with 4 workers ...
+fits done in 360s
+
+## Held-out (cross-fitted, 5 folds by player) prediction of battle outcome
+Human-opponent battles for *_h specs (trained on humans only); all battles for *_all specs (bot terms in base).
+| model | best hyper-params | log loss | AUC | Brier | n |
+|---|---|---|---|---|---|
+| base | {'C': 1.0} | 0.4395 | 0.8702 | 0.1453 | 36039 |
+| rule | {'C': 0.01} | 0.4389 | 0.8707 | 0.1450 | 36039 |
+| arch | {'C': 0.03, 'ps': 0.5} | 0.4356 | 0.8737 | 0.1436 | 36039 |
+| arch_prior | {'C': 0.03, 'ps': 0.5} | 0.4356 | 0.8737 | 0.1436 | 36039 |
+| card | {'C': 0.01} | 0.4234 | 0.8826 | 0.1387 | 36039 |
+| card_pair | {'C': 0.01, 'ps': 0.5} | 0.4226 | 0.8832 | 0.1384 | 36039 |
+| base_all | {'C': 1.0} | 0.3777 | 0.8992 | 0.1201 | 67014 |
+| arch_all | {'C': 0.01, 'ps': 0.5} | 0.3739 | 0.9016 | 0.1187 | 67014 |
+| card_pair_all | {'C': 0.01, 'ps': 0.25} | 0.3659 | 0.9063 | 0.1159 | 67014 |
+(Hyper-parameters chosen by the same cross-validated log loss; one or two scalars, so the optimism is negligible.)
+
+Do human-trained deck scores predict outcomes against bots? Logistic fit of win ~ base_all logit + deck logit on bot battles:
+  arch: coefficient on deck logit 0.94 (1 = same effect as among humans); AUC base 0.9065 -> base+deck 0.9082
+  card_pair: coefficient on deck logit 0.47 (1 = same effect as among humans); AUC base 0.9065 -> base+deck 0.9085
+  rule: coefficient on deck logit 0.65 (1 = same effect as among humans); AUC base 0.9065 -> base+deck 0.9066
+
+re-scoring check (arch): max abs diff 0.00e+00
+re-scoring check (card_pair): max abs diff 6.66e-16
+
+## How much do matchups matter? (out-of-fold deck-only expected win prob of the focal player, human battles)
+  arch      : SD 5.9 pp; 5-95% range 40.3..60.1%; share <40%: 4.5%, >60%: 5.1%
+  arch_prior: SD 5.9 pp; 5-95% range 40.3..60.2%; share <40%: 4.7%, >60%: 5.4%
+  card      : SD 11.6 pp; 5-95% range 30.9..69.3%; share <40%: 20.0%, >60%: 20.5%
+  card_pair : SD 12.3 pp; 5-95% range 29.8..70.6%; share <40%: 21.8%, >60%: 22.6%
+  Correlation between deck scores (all battles): 
+                  dz_arch  dz_arch_prior  dz_card  dz_card_pair  dz_arch_all  dz_card_pair_all  rule_focal
+dz_arch              1.00           1.00     0.41          0.39         0.90              0.43        0.09
+dz_arch_prior        1.00           1.00     0.40          0.39         0.89              0.43        0.07
+dz_card              0.41           0.40     1.00          0.96         0.40              0.88        0.13
+dz_card_pair         0.39           0.39     0.96          1.00         0.38              0.88        0.13
+dz_arch_all          0.90           0.89     0.40          0.38         1.00              0.50        0.15
+dz_card_pair_all     0.43           0.43     0.88          0.88         0.50              1.00        0.16
+rule_focal           0.09           0.07     0.13          0.13         0.15              0.16        1.00
+
+Full-data base coefficients (human battles): ld=0.204, ld_pos=-0.055, ld_neg=0.125, minlvl_d=0.041, evo_d=0.062, hero_d=-0.158, kthp_d=0.999, band1=0.108, band2=0.045, band3=0.192, band4=-0.002, band5=0.110, band6=-0.104, band7=-0.254, band8=-0.207, band9=-0.035, band10=-0.091, band11=-0.165, band12=-0.228, band13=-0.090
+
+## Archetype x archetype table (human-vs-human, equal card levels, 200 player-cluster bootstrap reps)
+Overall archetype strength (mean model win rate vs all archetypes, weighted by opponent-archetype frequency):
+  Hog Cycle                    57.9% [56.0-59.9]  (decks in data: 7027)
+  Splashyard                   57.7% [50.7-63.6]  (decks in data: 831)
+  Royal Giant                  57.1% [54.0-60.3]  (decks in data: 3154)
+  Mortar                       56.0% [52.5-58.9]  (decks in data: 2879)
+  Log Bait                     55.8% [54.2-57.5]  (decks in data: 12272)
+  Electro Giant                53.1% [48.6-57.6]  (decks in data: 2203)
+  Miner Control                52.8% [48.6-57.0]  (decks in data: 1521)
+  Hybrid                       52.4% [51.0-53.9]  (decks in data: 14940)
+  Goblin Drill                 51.9% [47.7-56.2]  (decks in data: 862)
+  Lava/Balloon                 51.5% [49.5-53.7]  (decks in data: 6909)
+  Pekka Bridge Spam            51.2% [47.9-54.0]  (decks in data: 2583)
+  Graveyard                    51.2% [46.6-55.3]  (decks in data: 1328)
+  Pekka                        50.4% [46.9-53.9]  (decks in data: 1510)
+  Hog Midrange                 50.2% [47.9-52.4]  (decks in data: 5323)
+  Ram Rider                    49.8% [47.0-52.6]  (decks in data: 2565)
+  X-Bow                        49.6% [46.0-52.7]  (decks in data: 2736)
+  Mega Knight                  49.0% [47.5-50.6]  (decks in data: 11851)
+  Golem                        48.9% [45.2-52.7]  (decks in data: 2632)
+  Sparky                       48.4% [44.1-52.7]  (decks in data: 723)
+  Bridge Spam                  48.1% [46.1-50.4]  (decks in data: 6397)
+  Other                        47.6% [43.5-51.6]  (decks in data: 248)
+  Giant Beatdown               46.2% [44.2-48.1]  (decks in data: 20319)
+  Royal Hogs                   45.9% [43.9-47.7]  (decks in data: 6880)
+  Undefined (no win condition) 44.4% [42.6-46.4]  (decks in data: 12180)
+  Elixir Golem                 41.5% [38.4-45.1]  (decks in data: 4155)
+
+Most lopsided archetype matchups (CI excludes 50%: 133 of 300 pairs):
+| A | B | model P(A wins) [95% CI] | raw human WR of A (n) | expert prior |
+|---|---|---|---|---|
+| Hog Cycle | Elixir Golem | 66.4% [62.2-69.5] * | 60.0% (145) | +0 |
+| Splashyard | Elixir Golem | 65.8% [58.4-71.7] * | 53.3% (15) | +0 |
+| Royal Giant | Elixir Golem | 64.5% [59.1-69.5] * | 56.1% (57) | +0 |
+| Mortar | Elixir Golem | 64.4% [59.5-68.4] * | 60.0% (35) | -1 |
+| Log Bait | Elixir Golem | 64.4% [60.3-68.0] * | 59.0% (256) | +0 |
+| Splashyard | Undefined (no win condition) | 63.3% [56.2-70.2] * | 68.2% (22) | +0 |
+| Royal Giant | Undefined (no win condition) | 62.7% [58.9-66.5] * | 61.1% (113) | +0 |
+| Hog Cycle | Royal Hogs | 62.3% [59.4-65.3] * | 60.3% (224) | +0 |
+| Hog Cycle | Undefined (no win condition) | 62.3% [58.6-65.5] * | 56.4% (358) | +0 |
+| Royal Giant | Royal Hogs | 61.9% [58.1-65.2] * | 71.8% (85) | +0 |
+| Hog Cycle | Giant Beatdown | 61.7% [58.2-64.6] * | 54.8% (261) | +0 |
+| Splashyard | Royal Hogs | 61.4% [55.3-67.5] * | 50.0% (16) | +0 |
+| Hybrid | Elixir Golem | 61.4% [57.0-65.1] * | 61.0% (292) | +0 |
+| Miner Control | Elixir Golem | 61.3% [56.5-66.2] * | 70.0% (20) | +0 |
+| Electro Giant | Elixir Golem | 61.2% [56.4-66.4] * | 58.9% (56) | +0 |
+| Log Bait | Undefined (no win condition) | 61.2% [58.2-64.5] * | 53.7% (609) | +0 |
+| Splashyard | Giant Beatdown | 61.2% [54.1-67.2] * | 42.9% (7) | +0 |
+| Royal Giant | Giant Beatdown | 61.0% [56.9-64.9] * | 52.5% (101) | +0 |
+| Mortar | Undefined (no win condition) | 60.7% [56.7-64.1] * | 48.6% (105) | +0 |
+| Pekka Bridge Spam | Elixir Golem | 60.3% [55.4-64.4] * | 75.0% (52) | +0 |
+| Lava/Balloon | Elixir Golem | 60.1% [56.4-64.1] * | 61.1% (131) | +0 |
+| Log Bait | Bridge Spam | 60.0% [56.8-62.8] * | 59.8% (256) | +0 |
+| Log Bait | Royal Hogs | 60.0% [57.5-63.1] * | 56.1% (421) | +0 |
+| Hog Cycle | Bridge Spam | 59.9% [56.5-62.9] * | 55.1% (196) | +0 |
+| Splashyard | Other | 59.9% [52.0-66.6] * | nan% (0) | +0 |
+Spread of pairwise interaction: SD of model logit over off-diagonal pairs 0.235 (=5.8 pp around 50%)
+
+## Expert priors vs data
+Archetype pairs with a non-zero expert prior: 20; data agrees in direction for 10
+  expert: Mortar             favoured vs Bridge Spam        data: 57.1% [52.8-60.7] (n=72)
+  expert: X-Bow              favoured vs Bridge Spam        data: 51.7% [47.3-55.8] (n=33)
+  expert: Electro Giant      favoured vs Mortar             data: 46.7% [41.2-52.4] (n=20)
+  expert: Electro Giant      favoured vs X-Bow              data: 52.8% [47.1-58.2] (n=31)
+  expert: Elixir Golem       favoured vs Mortar             data: 35.6% [31.6-40.5] (n=35)
+  expert: Elixir Golem       favoured vs X-Bow              data: 42.4% [37.8-47.3] (n=41)
+  expert: Giant Beatdown     favoured vs Mortar             data: 40.4% [36.7-44.3] (n=121)
+  expert: Giant Beatdown     favoured vs X-Bow              data: 47.9% [43.8-52.7] (n=75)
+  expert: Golem              favoured vs Mortar             data: 42.7% [38.2-48.3] (n=19)
+  expert: Pekka              favoured vs Golem              data: 51.8% [47.0-57.1] (n=6)
+  expert: Pekka Bridge Spam  favoured vs Golem              data: 53.1% [48.5-57.9] (n=15)
+  expert: Golem              favoured vs X-Bow              data: 48.6% [43.5-53.5] (n=19)
+  expert: Lava/Balloon       favoured vs Mortar             data: 45.5% [41.5-50.5] (n=65)
+  expert: Lava/Balloon       favoured vs X-Bow              data: 51.4% [47.9-55.2] (n=65)
+  expert: Mortar             favoured vs Pekka Bridge Spam  data: 54.2% [50.1-58.0] (n=27)
+  expert: Mortar             favoured vs Ram Rider          data: 55.9% [51.2-59.6] (n=30)
+  expert: Mortar             favoured vs Royal Hogs         data: 59.8% [56.3-63.9] (n=68)
+  expert: X-Bow              favoured vs Pekka Bridge Spam  data: 48.3% [43.6-53.3] (n=31)
+  expert: X-Bow              favoured vs Ram Rider          data: 49.6% [45.0-53.5] (n=35)
+  expert: X-Bow              favoured vs Royal Hogs         data: 52.8% [48.5-56.7] (n=75)
+Empirical-Bayes weight on the expert archetype prior (arch_prior model, per fold): -0.117, -0.122, -0.099, -0.084, -0.076
+Rule-based counter score coefficient (logit per counter-score unit, focal perspective; positive = rule agrees), per fold: 0.066, 0.083, 0.076, 0.084, 0.066
+Correlation of rule score (opp advantage) with data-driven opp advantage (-deck logit): arch 0.088, card_pair 0.130
+Human battles by rule score (opp advantage, rounded, clipped +-3): actual vs level-only expected win rate:
+  -3: n=1034 actual 58.3% expected 55.6% diff +2.7 pp
+  -2: n=3333 actual 57.6% expected 55.0% diff +2.6 pp
+  -1: n=7875 actual 55.7% expected 54.3% diff +1.4 pp
+  +0: n=12194 actual 53.6% expected 53.7% diff -0.1 pp
+  +1: n=7607 actual 51.4% expected 53.0% diff -1.6 pp
+  +2: n=3128 actual 51.5% expected 53.4% diff -1.8 pp
+  +3: n=868 actual 52.5% expected 54.4% diff -1.9 pp
+
+## Strongest card-vs-card interactions (card_pair model, fold average; logit, + = row card's deck favoured when facing the column card)
+  The Log            vs Goblin Barrel      +0.098 logit (~+2.4 pp)  co-occurrences 7087
+  Valkyrie           vs Witch              +0.088 logit (~+2.2 pp)  co-occurrences 11994
+  Zap                vs Skeleton Army      +0.075 logit (~+1.9 pp)  co-occurrences 4238
+  Archers            vs Mini P.E.K.K.A     +0.069 logit (~+1.7 pp)  co-occurrences 11962
+  Cannon             vs Firecracker        +0.069 logit (~+1.7 pp)  co-occurrences 2234
+  Hog Rider          vs Witch              +0.061 logit (~+1.5 pp)  co-occurrences 8980
+  Firecracker        vs Mirror             +0.057 logit (~+1.4 pp)  co-occurrences 1153
+  Tornado            vs Hog Rider          +0.057 logit (~+1.4 pp)  co-occurrences 575
+  Goblin Barrel      vs Cannon             +0.057 logit (~+1.4 pp)  co-occurrences 4214
+  Princess           vs Bats               +0.057 logit (~+1.4 pp)  co-occurrences 1477
+  Witch              vs Mini P.E.K.K.A     +0.056 logit (~+1.4 pp)  co-occurrences 11253
+  Hog Rider          vs Princess           +0.053 logit (~+1.3 pp)  co-occurrences 2550
+  Mini P.E.K.K.A     vs Inferno Tower      +0.053 logit (~+1.3 pp)  co-occurrences 2966
+  Knight             vs Skeleton Army      +0.052 logit (~+1.3 pp)  co-occurrences 6482
+  Zap                vs Wizard             +0.052 logit (~+1.3 pp)  co-occurrences 5010
+  Tornado            vs Valkyrie           +0.051 logit (~+1.3 pp)  co-occurrences 797
+  Knight             vs Mini P.E.K.K.A     +0.051 logit (~+1.3 pp)  co-occurrences 15123
+  The Log            vs Firecracker        +0.051 logit (~+1.3 pp)  co-occurrences 5119
+  Ice Spirit         vs Witch              +0.050 logit (~+1.3 pp)  co-occurrences 4163
+  Balloon            vs The Log            +0.050 logit (~+1.2 pp)  co-occurrences 1754
+
+Total runtime 557s
