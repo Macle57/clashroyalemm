@@ -1,6 +1,6 @@
 """Download the study's data from the GitHub release and verify the checksums.
 
-  python tools/download_data.py            # analysis tables + crawl state (~70 MB zip) -> data/
+  python tools/download_data.py            # analysis tables + crawl state (~58 MB zip) -> data/
   python tools/download_data.py --cache    # also the raw API response cache (cache.sqlite, ~1.5 GB)
   python tools/download_data.py --csv      # also the gzipped CSV copies of the main tables
 
