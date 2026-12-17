@@ -4,7 +4,8 @@
   python tools/download_data.py --cache    # also the raw API response cache (cache.sqlite, ~1.5 GB)
   python tools/download_data.py --csv      # also the gzipped CSV copies of the main tables
 
-Options: --tag (default data-v1), --dest (default $CRMM_DATA_DIR or <repo>/data), --repo owner/name.
+Options: --tag (default data-v1), --dest (default $CRMM_DATA_DIR or <repo>/data), --repo owner/name,
+--base-url (a mirror of the release files, e.g. file:///path/to/assets/).
 Uses only the Python standard library. Re-running skips files whose checksum already matches.
 """
 import argparse, hashlib, os, sys, urllib.request, zipfile
@@ -45,10 +46,11 @@ def main():
     ap.add_argument("--tag", default="data-v1")
     ap.add_argument("--repo", default="Macle57/clashroyalemm")
     ap.add_argument("--dest", default=os.environ.get("CRMM_DATA_DIR") or os.path.join(REPO_ROOT, "data"))
+    ap.add_argument("--base-url", help="download from this mirror instead of the GitHub release")
     ap.add_argument("--cache", action="store_true", help="also download cache.sqlite (~1.5 GB)")
     ap.add_argument("--csv", action="store_true", help="also download the gzipped CSV tables")
     a = ap.parse_args()
-    base = "https://github.com/%s/releases/download/%s/" % (a.repo, a.tag)
+    base = a.base_url.rstrip("/") + "/" if a.base_url else "https://github.com/%s/releases/download/%s/" % (a.repo, a.tag)
     os.makedirs(a.dest, exist_ok=True)
 
     sums_path = os.path.join(a.dest, "SHA256SUMS.txt")
