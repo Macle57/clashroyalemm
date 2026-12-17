@@ -73,6 +73,10 @@ python -m venv .venv
 .venv/bin/python tools/check_headlines.py        # headline numbers + a diff of results/ against this repo
 ```
 
+On another machine the matchup-model fits can differ in the last printed digit (we saw at most 0.006 in a
+permutation p-value and 0.1 in one rounded percentage); `check_headlines.py` reports those files as equal up to
+floating-point noise. Everything else, including every headline number, reproduces exactly.
+
 `run.py analyze` deletes the derived tables (labels, claims table, matchup scores, ranked hand-off table) and
 recomputes them from the base tables, so nothing is taken on trust from the download. It skips `clancheck.py`,
 which needs the raw responses. `N_JOBS` sets the model-fitting workers (default 4).
