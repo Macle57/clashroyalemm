@@ -3,187 +3,122 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Is Clash Royale matchmaking rigged? · Ladder Lab</title>
-  <meta name="description" content="A data investigation of 67,045 Trophy Road battles. How streaks affect bot encounters, why some wins give +5 trophies, and whether matchmaking targets your deck.">
+  <title>Is Clash Royale matchmaking rigged?</title>
+  <meta name="description" content="I checked 116,206 Clash Royale battles for bots and rigged matchups. Trophy Road is full of bots, Path of Legends has none, and win streaks don't get you hard counters.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/icon.svg">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/manrope.woff2">
   <link rel="stylesheet" href="assets/style.css">
-  <script>
-    try {
-      const theme = localStorage.getItem("theme")
-      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme
-    } catch {}
-  </script>
+  <script src="assets/theme.js"></script>
   <script defer src="assets/findings.js"></script>
   <script defer src="assets/report.js"></script>
 </head>
-<body id="top">
-<a class="skip" href="#main">Skip to the study</a>
-<header>
-  <div class="wrap bar">
-    <a class="brand" href="#top">
-      <svg viewBox="0 0 34 28" width="34" height="28" fill="currentColor" aria-hidden="true">
-        <path d="M0 5h5v4h4v3h3V7h3V2h4v5h3v5h3V9h4V5h5v9h-3v7H3v-7H0zm4 18h26v4H4z"/>
-        <path fill="#ffc12b" d="M15 13h4v5h-4z"/>
-      </svg>Ladder Lab
-    </a>
-    <nav id="nav" aria-label="Report sections">
-      <a href="#verdicts">Verdicts</a>
-      <a href="#bots">Bots</a>
-      <a href="#gating">+5 trophies</a>
-      <a href="#ranked">Ranked</a>
-      <a href="#counters">Counter decks</a>
-      <a href="#fifty">50% claim</a>
-      <a href="#data">Data</a>
-    </nav>
-    <div class="controls">
-      <a class="icon" href="https://github.com/Macle57/clashroyalemm" aria-label="View the project on GitHub" title="View the project on GitHub">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.56v-2.2c-3.3.74-4-1.4-4-1.4-.54-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.8 1.18 1.8 1.18 1 1.8 2.74 1.27 3.42.97.1-.75.4-1.27.74-1.56-2.6-.3-5.34-1.3-5.34-5.76 0-1.28.45-2.32 1.2-3.13-.12-.3-.52-1.49.12-3.1 0 0 .98-.31 3.2 1.2a11.2 11.2 0 0 1 5.86 0c2.22-1.51 3.2-1.2 3.2-1.2.64 1.61.24 2.8.12 3.1.75.81 1.2 1.85 1.2 3.13 0 4.47-2.74 5.46-5.35 5.76.43.36.8 1.07.8 2.17v3.24c0 .32.22.67.81.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
-      </a>
-      <button class="icon" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">
-        <svg class="line moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg>
-        <svg class="line sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-      </button>
-      <button id="menu" class="icon" aria-expanded="false" aria-label="Section menu" aria-controls="nav">
-        <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
-      </button>
-    </div>
-  </div>
-  <div id="progress"></div>
-</header>
+<body>
+<a class="skip" href="#main">Skip to the post</a>
+<div class="top">
+  <a href="https://github.com/Macle57/clashroyalemm">GitHub</a>
+  <button id="theme" type="button">Dark mode</button>
+</div>
 <main id="main">
-  <div class="opening">
-    <div class="wrap">
-      <div class="hero">
-        <div class="kicker">Data investigation <span></span> Dec 2026</div>
-        <h1>Is Clash Royale<br>matchmaking <em>rigged?</em></h1>
-        <img src="assets/duel.png" alt="" width="196" height="126">
-        <p>We checked <strong>67,045 Trophy Road battles</strong> and the game’s own files. Losing streaks bring more bots. We found no evidence of targeted counter decks or a forced 50% win rate.</p>
-        <div class="actions">
-          <a class="button" href="#verdicts">See the verdicts <span aria-hidden="true">↓</span></a>
-          <a class="secondary" href="#data"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Get the data</a>
-        </div>
-      </div>
-      <div id="headlines" aria-label="Headline results"></div>
-    </div>
-  </div>
-  <noscript>This report uses JavaScript to draw its charts and display the study tables. <a href="https://github.com/Macle57/clashroyalemm/releases/tag/data-v1">Download the data</a>.</noscript>
-  <div class="wrap">
-    <section id="verdicts">
-      <div class="kicker">01 <span></span> Fact check</div>
-      <h2>The verdicts</h2>
-      <p>An Instagram reel by @ayoships on <time datetime="2026-12-10">10 December 2026</time> claimed that roughly half of ladder opponents are bots. Here’s how its claims held up. A <a href="#fifty">Reddit thread and a Jynxzi Short</a> raised a separate question about a 50% win-rate target.</p>
-      <div class="filters" aria-label="Filter claims" role="group">
-        <button aria-pressed="true">All claims</button>
-        <button aria-pressed="false">Bots</button>
-        <button aria-pressed="false">Progression</button>
-        <button aria-pressed="false">Cards</button>
-      </div>
-      <div id="claims"></div>
-    </section>
-    <div class="reading">
-      <section id="bots">
-        <div class="kicker">02 <span></span> Trophy Road</div>
-        <h2>When do you face a bot?</h2>
-        <p>The answer depends a lot on where you are on the ladder. Below 1,000 trophies, bots accounted for <strong>88.6%</strong> of battles. In the highest band we tested on the main ladder, that fell to <strong>23.2%</strong>.</p>
-        <div id="trophies"></div>
-        <h3>What happens after a losing streak?</h3>
-        <p>Players on long winning streaks often play in trophy bands where bots are common. To compare like with like, the adjusted line gives each streak group the same mix of trophy bands. That puts the bot share at <strong>19.8% after W7+</strong> and <strong>85.4% after L7+</strong>.</p>
-        <div id="streak"></div>
-        <h3>Higher card levels, more bots</h3>
-        <p>We compared players’ card levels with typical human opponents at the same trophies. Even after adjusting for trophy band, players with stronger cards saw bots more often.</p>
-        <div id="strength"></div>
-        <h3 id="method">How we identified bots</h3>
-        <p>We checked both sides of the battle. If the opponent’s log included the same battle and went back more than 24 hours, we labelled them human. If the battle was missing from a log with fewer than 25 entries, we labelled them a bot. We set ambiguous cases aside, including full logs where older battles could have dropped off.</p>
-        <div id="signals"></div>
-        <h3>How to check an opponent by hand</h3>
-        <ol class="recipe" id="recipe"></ol>
-        <h4>Can bots show a clan?</h4>
-        <p>None did in the API data. A clan appeared in <strong>0/31,005</strong> bot battles and <strong>0/27,194</strong> bot profiles. Among opponents showing a clan, <strong>0/7,967</strong> were bots. The API can’t tell us if the game displays a clan only on screen.</p>
-      </section>
-      <section id="gating">
-        <div class="kicker">03 <span></span> Progression</div>
-        <h2>Why did I only get +5 trophies?</h2>
-        <p>Check your King Tower against the arena requirement. In recent battles, every win below the threshold earned reduced trophies. Low card levels alone didn’t trigger the reduction.</p>
-        <div id="tower"></div>
-      </section>
-      <section id="ranked">
-        <div class="kicker">04 <span></span> Ranked modes</div>
-        <h2>Where the bots disappear</h2>
-        <p>We found bots on both versions of Trophy Road. We found none in Path of Legends or Royal Duel. The upper confidence bounds show how much room these samples still leave for rare encounters.</p>
-        <div id="modes"></div>
-        <h3>The streak effect survives on Seasonal</h3>
-        <div id="seasonal"></div>
-        <h3>Do opponents get stronger?</h3>
-        <p id="opponent"></p>
-        <h4>Card limits, rating changes and streaks</h4>
-        <ul id="mechanics"></ul>
-      </section>
-      <section id="counters">
-        <div class="kicker">05 <span></span> Counter decks</div>
-        <h2>Does winning get you a hard counter?</h2>
-        <p>For each deck, we compared its expected chance of winning against the actual opponent with its chances against other opponents of the same type seen at similar trophies and times. If wins attract counters, this difference should get more negative after a winning streak.</p>
-        <div id="forest"></div>
-        <h3>How the matchup model worked</h3>
-        <p>We tested predictions on 36,039 human-vs-human ladder battles across 25 deck archetypes. Each battle was scored by a model trained without that battle. Lower log loss means better probability estimates. Higher AUC means the model better distinguishes wins from losses.</p>
-        <div id="model"></div>
-      </section>
-      <section id="fifty">
-        <div class="kicker">06 <span></span> The 50% claim</div>
-        <h2>Did Supercell confirm a target win rate?</h2>
-        <p>Two different messages circulated. Only the one shown in the Short mentions a target, and its authenticity is unverified.</p>
-        <div id="quotes"></div>
-        <figure class="screens">
-          <div>
-            <a href="assets/jq7do81gxzhh1.jpg"><img loading="lazy" width="1320" height="2714" src="assets/jq7do81gxzhh1.jpg" alt="Open the player’s question about deck selection"></a>
-            <a href="assets/p8zuv31gxzhh1.jpg"><img loading="lazy" width="1320" height="2719" src="assets/p8zuv31gxzhh1.jpg" alt="Open the first reply asking for more time to investigate"></a>
-            <a href="assets/i3xky31gxzhh1.jpg"><img loading="lazy" width="1320" height="2717" src="assets/i3xky31gxzhh1.jpg" alt="Open the support reply about trophy counts, with the final paragraph circled"></a>
-          </div>
-          <figcaption>Screenshots from <a id="credit">the original r/ClashRoyale post</a>. Select any image for the full exchange at its original size.</figcaption>
-        </figure>
-        <h3>Checking the message against the data</h3>
-        <div id="checks"></div>
-        <div id="rates"></div>
-      </section>
-      <section id="limits">
-        <div class="kicker">07 <span></span> Caveats</div>
-        <h2>What this study can’t tell us</h2>
-        <ul id="caveats"></ul>
-      </section>
-      <section id="data">
-        <div class="kicker">08 <span></span> Open data</div>
-        <h2>Inside the sample</h2>
-        <div id="sample"></div>
-        <h3 id="downloads">Download the data</h3>
-        <p>Player tags and names are public Clash Royale API data. See the <a href="https://github.com/Macle57/clashroyalemm/blob/dev/data/README.md">column-level schemas</a> and <a href="https://github.com/Macle57/clashroyalemm/releases/tag/data-v1">full release</a>. Sizes are approximate and cover all files in a row.</p>
-        <div id="files"></div>
-      </section>
-      <section id="reproduce">
-        <div class="kicker">09 <span></span> Reproducibility</div>
-        <h2>Reproduce it</h2>
-        <h4>Set up the repository with Python 3.12</h4>
-        <pre><code>git clone https://github.com/Macle57/clashroyalemm.git
+  <h1>Is Clash Royale matchmaking rigged?</h1>
+  <p class="lead">Many people believe clash royale mm to be rigged, or cluttered with bots, and it's only partly true. So I pulled 116,206 battles from the official API in <time datetime="2026-12">December 2026</time> and checked.</p>
+  <noscript><p>The charts and tables on this page need JavaScript. You can still <a href="https://github.com/Macle57/clashroyalemm/releases/tag/data-v1">get the data</a>.</p></noscript>
+
+  <section id="bots">
+    <h2>bots, bots, and more bots...</h2>
+    <p>Well this is only true if you are playing trophy road, where <strong>46% of the battles</strong> I checked were against bots. Even there, you mostly face bots if you are overlevelled, in a losing streak, or in the lower trophy range (under 7,000). Also if ur last opponent was a bot, there's a 69% chance the next one is too, vs 27% after a human.</p>
+    <p>If none of that is you, bots don't fully go away tho. Above 7,000 trophies with normal card levels, it's still about 1 in 4 battles after a win, and 1 in 8 once u've won 3+ in a row.</p>
+    <p>Which to be fair is a good design, since overlevelled players can get to an appropriate range where they can fight others of similar level, without needing to crush lower level players, improving everyone's experience. And if u're in a losing streak, it helps you maybe break the tilt cycle. And for beginners, it helps you start out.</p>
+
+    <div id="trophies"></div>
+
+    <h3>Losing streaks</h3>
+    <p>The more you lose in a row, the more bots you get. After one loss it's about a coin flip, after 7+ losses it's 83%.</p>
+    <div id="streak"></div>
+    <p><strong>Weird thing, bots go back up after 7+ wins.</strong> That's not the game punishing u for winning. A third of those 7+ win streaks happen under 1,000 trophies, where new players are farming bots all day (83% of those battles are bots). Take that range out and it drops from 42% to 21%, and above 7,000 trophies it's just 5%. The dashed line fixes this by giving every streak the same mix of trophy ranges, and there it just keeps going down.</p>
+
+    <h3>Being overlevelled</h3>
+    <p>If your cards are 2+ levels above what others at your trophies have, about 3 in 4 of your battles are bots.</p>
+    <div id="strength"></div>
+
+    <h3>Path of Legends is bot free</h3>
+    <p>Important, I couldn't find a single bot battle in path of legends at any rank, all are humans. That's 0 out of 34,152 battles, across all 7 leagues.</p>
+    <div id="modes"></div>
+  </section>
+
+  <section id="method">
+    <h2>How bots were identified</h2>
+    <p>I checked both sides of the battle. If the opponent’s log included the same battle and went back more than 24 hours, I labelled them human. If the battle was missing from a log with fewer than 25 entries, I labelled them a bot. I set ambiguous cases aside, including full logs where older battles could have dropped off.</p>
+    <div id="signals"></div>
+    <h3>How to check an opponent by hand</h3>
+    <ol class="recipe" id="recipe"></ol>
+    <h3>Can bots show a clan?</h3>
+    <p>None did in the API data. A clan appeared in <strong>0/31,005</strong> bot battles and <strong>0/27,194</strong> bot profiles. Among opponents showing a clan, <strong>0/7,967</strong> were bots. The API can’t tell me if the game displays a clan only on screen.</p>
+  </section>
+
+  <section id="rigged">
+    <h2>Matchmaking rigged??</h2>
+    <p>Well at first thought, it doesn't make much sense, since rigging against you means rigging it in someone's favour. But it kind of starts making sense if they want everyone to have a 50% winrate, so losing players get good matchups, winning players get hard matchups, keeping you trapped forever!</p>
+    <p>And then this support message went around, the one <a href="https://www.youtube.com/shorts/hVjLuSHZ0AM">Jynxzi was reading</a>. There's also <a href="https://www.reddit.com/r/ClashRoyale/comments/1vi8n6n/did_supercell_just_confirm_matchmaking_to_be/">this reddit post</a> asking support the same thing.</p>
+    <figure class="shot">
+      <a href="assets/support-message.png"><img src="assets/support-message.png" width="627" height="627" loading="lazy" alt="Support chat message from Mario G: Clash Royale matchmaking is not &quot;rigged&quot; to make you lose, but it is engineered to maintain ~50% win rates by pairing players based on trophy count, recent win streaks, and sometimes, specific card combinations. While many players report encountering sudden &quot;hard counters&quot; after winning, the system is designed to slow progression rather than a malicious, hidden cheat."></a>
+      <figcaption>Screenshot <a href="https://x.com/Dcmat/status/2031116000590971123">posted by @Dcmat on X</a>, 9 March 2026. The next day Emilia, Clash Royale's community manager, <a href="https://x.com/emilia_royale/status/2031283329094258790">replied</a> that “the answer provided in this case by support was incorrect”.</figcaption>
+    </figure>
+    <p>So Supercell says that reply was wrong, but I wanted to see it in the data myself. I decided to end it once and for all. I went over almost 30k matches in path of legends, and 90k+ across trophy road, seasonal and path of legends, and tried to find a correlation between a win streak and getting hard counters.</p>
+
+    <h3>What even is a hard counter?</h3>
+    <p>Ofc this begs the question, how do I classify a hard counter? Well I took various matchup pairs, and saw how likely one is to win against the other. For example xbow vs recruits: recruits has a winrate of <strong>66% over 88 matches</strong> with about equal card levels. If I only count xbow cycle decks (3.3 elixir or less, so ur 3.0 and 2.9 types), it's 63% over 51 matches.</p>
+    <div id="pairs"></div>
+    <p>Then I did this for every card and every pair of cards, using 36k human vs human battles. So for any two decks I get a win chance before the match even starts, ignoring card levels. Under 40% is a hard counter, over 60% means you're the one hard countering them. This helps me statistically classify which matches were hard counters.</p>
+    <div id="model"></div>
+
+    <h3>So, is it rigged?</h3>
+    <p>With this information, I was armed to find out once and for all if the mm is rigged, and turns out, <strong>it's NOT RIGGED at all!!</strong></p>
+    <p>After 5+ wins in a row in path of legends, 13.2% of matches were hard counters. If mm didn't care about your streak at all, you'd expect 13.1%. Trophy road is the same story, 18.8% vs 18.2%.</p>
+    <div id="counters"></div>
+
+    <h3>Do you face higher card levels on a win streak?</h3>
+    <p>Nope. After 5+ wins, opponents' cards are on average 0.02 levels higher in path of legends and 0.04 in trophy road. That's basically nothing, like one of their 8 cards being one level higher, once every 3 to 6 matches.</p>
+    <div id="levels"></div>
+    <p>One thing I did notice, after 2 to 4 losses in a row on trophy road, the humans u face have slightly weaker cards (about 0.16 levels lower). So if anything trophy road is a bit nicer to you when you're losing, same as with the bots. Path of legends doesn't do this.</p>
+  </section>
+
+  <section id="sample-info">
+    <h2>Inside the sample</h2>
+    <div id="sample"></div>
+  </section>
+
+  <section id="limits">
+    <h2>What this study can’t tell us</h2>
+    <ul id="caveats"></ul>
+  </section>
+
+  <section id="downloads">
+    <h2>Download the data</h2>
+    <p><a class="button" href="battles.html">Browse all 116,206 battles</a></p>
+    <p>Opens as a table right in your browser. You can search a player tag or a card, filter it, and save it as a normal .csv for Excel or Google Sheets.</p>
+    <p>Want everything? These are the full tables. Player tags and names are public Clash Royale API data, and every column is explained in the <a href="https://github.com/Macle57/clashroyalemm/blob/dev/data/README.md">data README</a>.</p>
+    <div id="files"></div>
+  </section>
+
+  <section id="reproduce">
+    <h2>Reproduce it</h2>
+    <h3>Set up the repository with Python 3.12</h3>
+    <pre><code>git clone https://github.com/Macle57/clashroyalemm.git
 cd clashroyalemm
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt</code></pre>
-        <p>On Windows, use <code>.venv\Scripts\pip</code> for the install step. Activate the virtual environment before continuing.</p>
-        <h4>Download the tables and verify the headlines</h4>
-        <p>The downloader verifies checksums. Analysis takes about an hour and rewrites <code>results/</code>. The last command compares the results with the published numbers.</p>
-        <pre><code>python tools/download_data.py
+    <p>On Windows, use <code>.venv\Scripts\pip</code> for the install step. Activate the virtual environment before continuing.</p>
+    <h3>Download the tables and verify the headlines</h3>
+    <p>The downloader verifies checksums. Analysis takes about an hour and rewrites <code>results/</code>. The last command compares the results with the published numbers.</p>
+    <pre><code>python tools/download_data.py
 python pipeline/run.py analyze
 python tools/check_headlines.py</code></pre>
-        <h4>Optional full rebuild from raw responses</h4>
-        <pre><code>python tools/download_data.py --cache
+    <h3>Optional full rebuild from raw responses</h3>
+    <pre><code>python tools/download_data.py --cache
 python pipeline/run.py build analyze</code></pre>
-        <p>A new crawl needs your own <code>CR_API_TOKEN</code> (see <code>config.example.env</code>) and samples different players and dates.</p>
-      </section>
-    </div>
-  </div>
+    <p>A new crawl needs your own <code>CR_API_TOKEN</code> (see <code>config.example.env</code>) and samples different players and dates.</p>
+  </section>
 </main>
-<footer>
-  <div class="wrap"><a href="https://github.com/Macle57/clashroyalemm">Repository ↗</a><a href="https://github.com/Macle57/clashroyalemm/releases/tag/data-v1">Data release ↗</a>
-  <span>Data from the official Clash Royale API. Not affiliated with or endorsed by Supercell.</span></div>
-</footer>
+<footer>Data from the official Clash Royale API. Not affiliated with or endorsed by Supercell.</footer>
 </body>
 </html>

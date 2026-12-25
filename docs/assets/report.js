@@ -1,13 +1,12 @@
 "use strict"
 
-const $ = selector => document.querySelector(selector)
-const put = (id, html) => { document.getElementById(id).innerHTML = html }
+const repo = "https://github.com/Macle57/clashroyalemm"
+const $ = id => document.getElementById(id)
+const put = (id, html) => { $(id).innerHTML = html }
 const num = n => n.toLocaleString("en-US")
 const pct = n => `${n.toFixed(1)}%`
-const signed = n => n > 0 ? `+${n}` : `${n}`.replace("-", "−")
 const list = items => items.map(item => `<li>${item}</li>`).join("")
 const note = text => `<p class="note">${text}</p>`
-const takeaway = text => `<p class="takeaway">${text}</p>`
 const details = (title, body) => `<details><summary>${title}</summary>${body}</details>`
 const table = (title, labels, rows, type = "") => `
   <div class="scroll ${type}" role="region" aria-label="${title}" tabindex="0">
@@ -15,240 +14,155 @@ const table = (title, labels, rows, type = "") => `
     <tbody>${rows.map(([key, ...cells]) => `<tr><th scope="row">${key}</th>${
       cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>
   </div>`
-const figure = (title, subtitle, body, caption = "") => `
-  <figure class="plot">
-    <h4>${title}</h4>${note(subtitle)}
-    ${body}
-    ${caption ? `<figcaption>${caption}</figcaption>` : ""}
-  </figure>`
+const figure = (title, body, caption = "") => `
+  <figure class="plot"><h4>${title}</h4>${body}${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`
 
-const icons = [
-  '<rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 3v4M1 12v4m22-4v4M8 12v2m8-2v2m-6 3h4"/><circle cx="12" cy="2" r="1"/>',
-  '<path d="M6 3h12v5a6 6 0 1 1-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/>',
-  '<path d="M5 5a10 10 0 0 1 16 6m-18 3a12 12 0 0 1 .2-6m3 10c2-3-1-11 6-11a5 5 0 0 1 5 5q0 5-1 9m-7-1c2-5-1-10 3-10s1 10 1 12m-1-9v3m8-2-.4 3"/>',
-  '<path d="m3 3 4 1 12 13-2 2L4 7Zm11 16 5-5m-1 4 4 4M14 7l3-3 4-1-1 4-3 3m-7 6-3 3-2-2 3-3m-4 0 6 6m-4-2-4 4"/>'
-]
-const targets = ["trophies", "ranked", "method", "counters"]
-put("headlines", study.headline.map(({ value, label, detail }, index) => `
-  <a href="#${targets[index]}" aria-label="${value} ${label}. ${detail}">
-    <svg class="line" viewBox="0 0 24 24" aria-hidden="true">${icons[index]}</svg>
-    <strong>${value}</strong>
-    <span>${index === 3 ? "no evidence of targeted counters on win streaks" : label}</span>
-  </a>`).join(""))
+// Horizontal bars on a shared 0-100% scale, with both axes named.
+const bars = (rows, xTitle, yTitle, mark) => `
+  <div class="bars">
+    <div class="bar-head"><span>${yTitle}</span></div>
+    ${rows.map(({ label, value, extra }) => `<div class="bar-row"><span>${label}</span>
+      <div class="track"><div class="fill" style="width:${value}%"></div>${mark ? `<i style="left:${mark}%"></i>` : ""}</div>
+      <b>${pct(value)}</b>${extra ? `<small>${extra}</small>` : ""}</div>`).join("")}
+    <div class="bar-axis"><div>${[0, 25, 50, 75, 100].map(x => `<span style="left:${x}%">${x}%</span>`).join("")}</div></div>
+    <div class="bar-title">${xTitle}</div>
+  </div>`
 
-function badge(text) {
-  const [, name, rest] = text.match(/^((?:MOSTLY )?(?:CONFIRMED|REFUTED)|PARTLY TRUE|PARTLY|NOT SEEN|TRUE|NOT)[,: ]*(.*)$/)
-  const kind = /CONFIRMED|^TRUE/.test(name) ? "yes" : /REFUTED/.test(name) ? "no" :
-    /PARTLY/.test(name) ? "mixed" : "neutral"
-  const mark = { yes: "✓", no: "×", mixed: "◐", neutral: "–" }[kind]
-  return `<span class="badge ${kind}"><b aria-hidden="true">${mark}</b>${name[0] + name.slice(1).toLowerCase()}</span>` +
-    (rest ? `<small>${rest}</small>` : "")
-}
-
-function verdicts(filter) {
-  const rows = study.verdicts.filter(({ id }) => {
-    const topic = id.startsWith("6") ? "Cards" : ["4", "5"].includes(id) ? "Progression" : "Bots"
-    return filter === "All claims" || filter === topic
-  })
-  put("claims", table("Reel claims and results", ["Claim", "What the data says", "Verdict"],
-    rows.map(({ claim, data, verdict }) => [claim, data, badge(verdict)]), "claims"))
-}
-
-verdicts("All claims")
-document.querySelectorAll(".filters button").forEach(button => {
-  button.onclick = () => {
-    $('.filters [aria-pressed="true"]').setAttribute("aria-pressed", false)
-    button.setAttribute("aria-pressed", true)
-    verdicts(button.textContent)
+// Line charts are redrawn at their real width so text keeps its size on phones.
+function lines(id, { labels, series, min, max, step, format, x: xTitle, y: yTitle, height = 330, alt }) {
+  const host = $(id)
+  const draw = () => {
+    const width = host.clientWidth
+    if (!width) return
+    const compact = width < 520
+    const left = 68, right = 14, top = 12, bottom = 58
+    const H = compact ? 290 : height
+    const x = i => left + 12 + (width - left - right - 24) * i / (labels.length - 1)
+    const y = v => top + (H - top - bottom) * (max - v) / (max - min)
+    const ticks = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => min + i * step)
+    const skip = compact && labels.length > 10
+    host.innerHTML = `<svg width="${width}" height="${H}" role="img" aria-label="${alt}">
+      ${ticks.map(v => `<path class="grid${v === 0 && min < 0 ? " zero" : ""}" d="M${left} ${y(v)}H${width - right}"/>
+        <text x="${left - 9}" y="${y(v) + 4}" text-anchor="end">${format(v)}</text>`).join("")}
+      ${labels.map((label, i) => skip && ![0, 2, 4, 6, 7, 9, 11, 13].includes(i) ? "" :
+        `<text x="${x(i)}" y="${H - bottom + 22}" text-anchor="middle">${label}</text>`).join("")}
+      <text class="title" x="${(left + width - right) / 2}" y="${H - 8}" text-anchor="middle">${xTitle}</text>
+      <text class="title" transform="translate(14 ${(top + H - bottom) / 2}) rotate(-90)" text-anchor="middle">${yTitle}</text>
+      ${series.map(s => `<g class="${s.kind}"><polyline points="${s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>
+        ${s.values.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4"><title>${labels[i]}: ${s.name}, ${s.show ? s.show(v) : format(v)}</title></circle>`).join("")}</g>`).join("")}
+    </svg>`
   }
+  new ResizeObserver(draw).observe(host)
+}
+const legend = items => `<div class="legend">${items.map(([kind, text]) => `<span class="${kind}">${text}</span>`).join("")}</div>`
+const streakAxis = "Streak before the battle (W = wins in a row, L = losses)"
+const streakAxisShort = innerWidth < 600 ? "Wins (W) or losses (L) in a row" : streakAxis
+
+put("trophies", figure("Bots by trophy range, Trophy Road",
+  bars(study.trophies.map(r => ({ label: r.band.split("-").map(Number).map(num).join("–"), value: r.pct })), "Battles against a bot", "Your trophies")) +
+  details("Exact numbers", table("Bots by trophy range", ["Trophies", "Battles", "Bots", "95% CI"],
+    study.trophies.map(r => [r.band.replace("-", "–"), num(r.n), pct(r.pct), `${r.lo}–${r.hi}%`]))))
+
+const streak = study.streak
+put("streak", figure("Bots by win or losing streak, Trophy Road",
+  legend([["bot", "What I measured"], ["even", "Same trophy mix for every streak"]]) + '<div class="lines" id="streak-lines"></div>') +
+  details("Exact numbers", table("Bots by streak", ["Streak", "Battles", "Measured", "95% CI", "Same trophy mix"],
+    streak.map(r => [r.streak, num(r.n), pct(r.raw), `${r.lo}–${r.hi}%`, pct(r.adjusted)])) + note(study.withinPlayer)))
+lines("streak-lines", {
+  labels: streak.map(r => r.streak), min: 0, max: 100, step: 25, format: v => `${v}%`, x: streakAxisShort, y: "Battles against bots",
+  alt: "Bot share rises from about 20 to 30 percent on win streaks to 83 percent after 7 or more losses. Exact numbers follow.",
+  series: [{ kind: "even", name: "same trophy mix", values: streak.map(r => r.adjusted) }, { kind: "bot", name: "measured", values: streak.map(r => r.raw) }]
 })
 
-// Tracks use a shared percentage scale. Labels and whiskers stay aligned as the viewport changes.
-function bars(rows, { max = 100, reference, style = "" } = {}) {
-  const pos = x => `${x / max * 100}%`
-  const ticks = Array.from({ length: 5 }, (_, i) => i * max / 4)
-  return `<div class="bars ${style}"><div class="axis">
-    ${ticks.map(x => `<span style="left:${pos(x)}">${x}%</span>`).join("")}
-    </div>${rows.map(({ label, value, display, lo, hi, extra }) => `
-      <div class="bar-row"><span>${label}</span>
-      <div class="track">
-        <div class="fill" style="width:${pos(value)}"></div>
-        ${reference != null ? `<i style="left:${pos(reference)}"></i>` : ""}
-        ${lo != null ? `<div class="ci" style="left:${pos(lo)};width:${pos(hi - lo)}"></div>` : ""}
-      </div>
-      <b>${display ?? pct(value)}</b>${extra ? `<small>${extra}</small>` : ""}</div>`).join("")}
-    </div>`
-}
+put("strength", figure("Bots by how your card levels compare, Trophy Road",
+  bars(study.strength.map(r => ({ label: r.bucket, value: r.adjusted })), "Battles against a bot", "Your card levels"),
+  "Compared with human players at about the same trophies. Adjusted so every group has the same mix of trophy ranges.") +
+  details("Exact numbers", table("Bots by card level", ["Card levels", "Battles", "Measured", "Same trophy mix"],
+    study.strength.map(r => [r.bucket, num(r.n), pct(r.raw), pct(r.adjusted)]))))
 
-const trophies = study.bot_share_by_trophies
-put("trophies", figure("Bot share by trophy band", "Trophies before battle · Share of battles against bots",
-  bars(trophies.rows.map(r => ({ label: r.band.replace("-", "–"), value: r.pct, lo: r.lo, hi: r.hi }))),
-  "Whiskers show 95% Wilson confidence intervals (CIs). Overall, 31,005 of 67,045 battles were against bots (46.2%, CI 45.9–46.6%).") +
-  details("Battle counts and confidence intervals", table("Trophy bands", ["Trophies", "Battles", "Bot share", "95% CI"],
-    trophies.rows.map(r => [r.band, num(r.n), pct(r.pct), `${pct(r.lo)} – ${pct(r.hi)}`]))) +
-  note(`Giving all trophy bands equal weight yields ${trophies.overall.equal_weight_bands}%. Averaging per player gives ${trophies.overall.mean_per_player}%.`))
+put("modes", figure("Out of 100 battles, how many are bots?",
+  `<div class="modes">${study.modes.map(({ mode, n, pct: share }) => `<div><strong>${mode}</strong>
+    <div class="dots" aria-hidden="true">${Array.from({ length: 100 }, (_, i) => `<i${i < Math.round(share) ? ' class="bot"' : ""}></i>`).join("")}</div>
+    <p><b>${share ? pct(share) : "0"} bots</b> in ${num(n)} battles</p></div>`).join("")}</div>`,
+  legend([["bot", "Bot"], ["human", "Human"]])) +
+  details("Exact numbers", table("Bots by mode", ["Mode", "Battles", "Bots", "95% CI"],
+    study.modes.map(r => [r.mode, num(r.n), `${r.pct}%`, r.ci])) +
+    table("Path of Legends by league", ["Path of Legends league", "Battles", "Bots"], study.leagues.map((n, i) => [`League ${i + 1}`, num(n), 0]))))
 
-const streak = study.bot_share_by_streak
-const cards = study.bot_share_by_card_strength
-const legend = `<div class="legend"><span>Raw</span><span>Band-adjusted</span><span>Reel claim</span></div>`
-
-// The chart is redrawn at its actual CSS width so type and marker sizes stay constant.
-function drawStreak() {
-  const host = $("#lines")
-  const width = host.clientWidth
-  const compact = width < 510
-  const height = compact ? 236 : 304
-  const { rows } = streak
-  const x = index => 35 + (width - 53) * index / (rows.length - 1)
-  const y = value => 14 + (height - 48) * (1 - value / 100)
-  const line = key => rows.map((r, j) => `${x(j)},${y(r[key])}`).join(" ")
-  host.innerHTML = `<svg width="${width}" height="${height}" role="img" aria-label="Bot share rises after losses. Full figures follow the chart.">
-    ${[0, 25, 50, 75, 100].map(value => `<text x="0" y="${y(value) + 4}">${value}%</text>
-      <path class="grid" d="M35 ${y(value)}H${width - 12}"/>`).join("")}
-    <polygon points="${line("hi")} ${line("lo").split(" ").reverse().join(" ")}"/>
-    <polyline points="${line("raw")}" class="raw"/>
-    <polyline points="${line("band_adjusted")}" class="adjusted"/>
-    ${rows.map((r, j) => `
-      <circle cx="${x(j)}" cy="${y(r.raw)}" r="3.2" class="raw"/>
-      <circle cx="${x(j)}" cy="${y(r.band_adjusted)}" r="3.2" class="adjusted"/>
-      ${r.reel == null ? "" : `<path d="M${x(j) - 5} ${y(r.reel)}l5-5 5 5-5 5Z" class="reel"/>`}
-      ${!compact || [0,2,4,6,7,9,11,13].includes(j) ? `<text x="${x(j)}" y="${height - 10}" text-anchor="middle">${r.streak}</text>` : ""}`).join("")}
-    </svg>`
-}
-
-function comparisonRows(data, withCI) {
-  return details("View exact values and battle counts",
-    table(data.title, [withCI ? "Streak" : "Card levels", "Battles", "Raw", ...(withCI ? ["95% CI"] : []), "Adjusted", "Reel"],
-      data.rows.map(r => [r.bucket ?? r.streak, num(r.n), pct(r.raw),
-        ...(withCI ? [`${pct(r.lo)} – ${pct(r.hi)}`] : []), pct(r.band_adjusted), r.reel == null ? "—" : `${r.reel}%`])))
-}
-
-put("streak", figure("Bot share by pre-battle streak", "Share of Trophy Road battles against bots",
-  legend + '<div id="lines"></div>',
-  "W = consecutive wins. L = consecutive losses. Shading shows the raw share’s 95% CI. Diamonds mark the streaks mentioned in the reel.") +
-  comparisonRows(streak, true) + takeaway(streak.within_player + ".") +
-  note("pp = percentage points. Odds ratios relative to L1. " + streak.odds_ratios_vs_L1))
-new ResizeObserver(drawStreak).observe($("#lines"))
-
-put("strength", figure("Bot share by relative card level", "Card levels compared with human players at similar trophies",
-  legend + `<div class="bars compare"><div class="axis">${[0, 25, 50, 75, 100].map(x =>
-    `<span style="left:${x}%">${x}%</span>`).join("")}</div>` +
-    cards.rows.map(r => `<div class="bar-row"><span>${r.bucket}</span>
-      <div class="track"><i style="left:${r.raw}%"></i><i style="left:${r.band_adjusted}%"></i><i style="left:${r.reel}%"></i></div>
-      <b>${pct(r.band_adjusted)}</b></div>`).join("") + "</div>",
-  `Right column shows adjusted shares. ${cards.note}`) + comparisonRows(cards, false))
-
-const signals = study.fingerprint_signals
-put("signals", note(signals.bot_log_decay) +
-  takeaway("The fingerprint combines four signals. The account has no clan, has never joined one, has no Years Played badge, and sits at the minimum XP level for its King Tower. This caught all 9,547 known bots and flagged 5 of 4,717 humans.") +
+const signals = study.signals
+put("signals", note(signals.decay) +
+  `<p class="takeaway">The fingerprint combines four signals. The account has no clan, has never joined one, has no Years Played badge, and sits at the minimum XP level for its King Tower. This caught all 9,547 known bots and flagged 5 of 4,717 humans.</p>` +
   details("Compare all profile signals", table("Profile signal accuracy", ["Signal", "Bots caught", "Humans mislabelled"],
-    signals.rows.map(r => [r.signal, r.recall === 0 || r.recall === 100 ? `${r.recall}%` : pct(r.recall),
-      r.recall === 0 ? "0%" : pct(r.fpr)]), "signals")) +
-  `<p>${signals.reference_accounts}</p>` + note(signals.agreement))
-const recipeTitles = ["Look for a clan", "Check the badge collection", "Match XP to King Tower level",
-  "Cross-check on RoyaleAPI", "Give the battle log time"]
-put("recipe", list(study.hand_recipe.map((step, index) => {
-  const instruction = step.replaceAll("->", "→").replace(" (26/30/34/38/42/54 for tower 10-15)", "")
-  const levels = index === 2 ? table("Minimum XP by King Tower level",
-    ["Tower", "10", "11", "12", "13", "14", "15"], [["XP", "26", "30", "34", "38", "42", "54"]], "xp") : ""
-  return `<strong>${recipeTitles[index]}</strong>${instruction}${levels}`
-})))
+    signals.rows.map(r => [r.signal, r.recall === 0 || r.recall === 100 ? `${r.recall}%` : pct(r.recall), r.recall === 0 ? "0%" : pct(r.fpr)]), "signals")) +
+  `<p>${signals.reference}</p>` + note(signals.agreement))
+const steps = ["Look for a clan", "Check the badge collection", "Match XP to King Tower level", "Cross-check on RoyaleAPI", "Give the battle log time"]
+put("recipe", list(study.recipe.map((step, i) => `<strong>${steps[i]}</strong>${step}${i === 2 ? table("Minimum XP by King Tower level",
+  ["Tower", "10", "11", "12", "13", "14", "15"], [["XP", "26", "30", "34", "38", "42", "54"]], "xp") : ""}`)))
 
-const gate = study.gating
-put("tower", figure("Wins with reduced trophies", "King Tower level minus the arena’s required level · Share of wins",
-  bars(gate.gated_share_by_kt_gap.map(r => ({
-    label: signed(r.kt_gap), value: r.pct, extra: `${r.gated}/${num(r.n)} wins`
-  })), { style: "gaps" }), "Counts show gated wins over all wins. Very small shares can display as 0.0%.") +
-  takeaway(gate.fresh) + `<p>${gate.losses}</p>` +
-  `<h4>What’s in the game files?</h4><p>${gate.datamine.replace(/(K_FACTOR(?:_GATED)? = \d+|globals.csv|TID_INFO_BLOCKED_BY_KINGLEVEL)/g, "<code>$1</code>")}</p>`)
+put("pairs", figure("Some of the most one-sided matchups",
+  bars(study.pairs.map(r => ({ label: `${r.winner} <em>vs ${r.loser}</em>`.replace("X-Bow", "X\u2011Bow"), value: r.pct, extra: `${r.n} battles` })), "Battles won by the first deck", "Matchup", 50),
+  "Human vs human battles with average card levels within half a level. The dashed line is an even matchup. These are small samples, so give or take 5 to 10 points."))
+put("model", details("How good are these predictions?", `<p>I tested it on 36,039 human vs human Trophy Road battles across 25 deck types, and each battle was scored by a model that never saw that player. AUC says how often it picks the right winner out of a win and a loss (0.5 is guessing, 1 is perfect).</p>` +
+  table("Prediction accuracy", ["What it knows", "Log loss", "AUC"], study.model.map(r => [r.model, r.loss.toFixed(4), r.auc.toFixed(3)]), "signals")))
 
-const ranked = study.ranked_modes
-put("modes", figure("Bot share by mode", "Share of analysed battles against bots",
-  bars(ranked.rows.map(r => ({ label: r.mode, value: r.bot_pct, display: `${r.bot_pct}%`, extra: `${num(r.battles)} battles` })),
-    { style: "wide" })) +
-  table("Bot estimates by mode", ["Mode", "95% CI", "Evidence"],
-    ranked.rows.map((r, j) => [r.mode, ["45.9–46.6%", "13.8–15.0%", "Upper 0.011%", "Upper 0.42%"][j],
-      ["Main ladder", r.note, "Zero in every league, consistent with BotsEnabled=false in trails.toml", "No bots detected"][j]]), "modes") +
-  details("Path of Legends by league", table("Path of Legends by league", ["League", "Bot battles", "Battles"],
-    ranked.pol_by_league.map(r => [r.league, r.bots, num(r.n)]))))
-put("seasonal", figure("Seasonal Trophy Road · 14k+", "Pre-battle streak · Share of battles against bots",
-  bars(ranked.seasonal_bot_share_by_streak.map(r => ({ label: r.streak, value: r.pct, extra: `${num(r.n)} battles` })),
-    { style: "gaps", max: 60 }), "W = consecutive wins. L = consecutive losses.") + note(ranked.seasonal_odds_ratios))
-$("#opponent").textContent = ranked.opponent_strength
-put("mechanics", list(ranked.mechanics))
+const modes = Object.entries(study.counters)
+put("counters", figure("Hard counters by streak",
+  legend([["bot", "Hard counters people actually got"], ["even", "What you'd get if mm ignored your streak"]]) +
+  modes.map(([mode], i) => `<h5>${mode}</h5><div class="lines" id="counter-lines-${i}"></div>`).join(""),
+  "Human opponents only. The expected line uses the decks other players met in the same league or trophy range at about the same time.") +
+  details("Exact numbers and the statistical test", modes.map(([mode, rows]) => table(mode, [mode, "Battles", "Got", "Expected"],
+    rows.map(r => [r.streak, num(r.n), pct(r.met), pct(r.expected)]))).join("") +
+    `<p>If winning got you countered, your win chance from the matchup would go down as the streak goes up. It doesn't in any mode. pp = percentage points of win chance.</p>` +
+    table("Streak test", ["Mode", "Opponents", "Battles", "Change in win chance", "p", "Smallest detectable"],
+      study.tests.map(r => [r.mode, r.opponents, num(r.n), r.effect, r.p, `${r.mde} pp`]), "tests")))
+modes.forEach(([mode, rows], i) => lines(`counter-lines-${i}`, {
+  labels: rows.map(r => r.streak), min: 0, max: 40, step: 10, format: v => `${v}%`, x: streakAxisShort, y: "Hard counters", height: 260,
+  alt: `${mode}: hard counters met and expected stay together at every streak. Exact numbers follow.`,
+  series: [{ kind: "even", name: "expected", values: rows.map(r => r.expected) }, { kind: "bot", name: "actual", values: rows.map(r => r.met) }]
+}))
 
-const test = study.counter_test
-const model = study.matchup_model
-const scale = value => `${(value + 3) / 6 * 100}%`
-const forest = test.rows.filter(r => r.lo != null).map(r => `
-  <div class="estimate">
-    <strong>${r.opponents}</strong><b>${signed(r.est)} pp [${signed(r.lo)}, ${signed(r.hi)}]</b>
-    <div class="interval">
-      <span class="ci" style="left:${scale(r.lo)};width:${(r.hi - r.lo) / 6 * 100}%"></span>
-      <i style="left:${scale(r.est)}"></i>
-    </div>
-    <small>p = ${r.p} · Minimum detectable effect ${r.mde_pp} pp</small>
-  </div>`).join("")
-put("forest", takeaway(test.verdict) +
-  figure("Matchup advantage after wins vs losses", "Trophy Road · W5+ minus L5+ in percentage points of expected win",
-    `<div class="forest">${forest}<div class="axis">${[-3,-2,-1,0,1,2,3].map(n =>
-      `<span style="left:${scale(n)}">${signed(n)}</span>`).join("")}</div></div>`,
-    "Both 95% confidence intervals cross zero. A negative effect would mean worse matchups after wins. W5+ and L5+ are runs of at least five wins or losses.") +
-  table("Streak test by opponent type", ["Mode", "Opponents", "Battles", "Effect", "p", "Min. detectable"],
-    test.rows.map(r => [r.data, r.opponents, num(r.n), r.effect, r.p,
-      `${r.mde_pp.toFixed(r.mde_pp === 0.5 || r.mde_pp === 1.05 ? 2 : 1)} pp`]), "effects") +
-  `<ul>${list(test.facts)}</ul>`)
-put("model", table(model.title, ["Model", "Log loss", "AUC"],
-  model.rows.map(r => [r.model, r.log_loss.toFixed(4), r.auc.toFixed(3)]), "signals") + `<ul>${list(model.facts)}</ul>`)
+const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v)
+put("levels", figure("Opponent card levels by streak",
+  legend([["human", "Path of Legends"], ["road", "Trophy Road"]]) + '<div class="lines" id="level-lines"></div>',
+  "Human opponents only. Average opponent card level minus your own, compared with the same player's battles after 1 win.") +
+  details("Exact numbers", table("Opponent card levels", ["Streak", "Path of Legends", "Trophy Road"], study.levels.map(r => [r.streak, signed(r.pol), signed(r.road)]))))
+lines("level-lines", {
+  labels: study.levels.map(r => r.streak), min: -1, max: 1, step: 0.5, format: signed, x: streakAxisShort, y: "Card level difference",
+  alt: "Opponent card levels stay within 0.04 of a level on win streaks. Exact numbers follow.",
+  series: [{ kind: "road", name: "Trophy Road", values: study.levels.map(r => r.road) }, { kind: "human", name: "Path of Legends", values: study.levels.map(r => r.pol) }]
+})
 
-const claim = study.fifty_percent_claim
-const { reddit, short } = claim
-function quote(title, url, words, assessment) {
-  return `<article><h4><a href="${url}">${title} ↗</a></h4><blockquote>“${words}”</blockquote>${note(assessment)}</article>`
-}
-put("quotes", quote("Support reply on Reddit · 7 Aug 2026", reddit.url, reddit.support_reply, reddit.assessment) +
-  quote("Message shown in the Jynxzi Short", short.url, short.quote, short.assessment))
-$("#credit").href = reddit.url
-put("checks", table("Checking the support message", ["Claim", "What the data says", "Verdict"],
-  claim.checks.map(r => [r.part, r.detail, badge(r.verdict)]), "claims"))
-put("rates", figure("Win rates by mode", "Share of battles won by sampled players",
-  bars(claim.win_rates.map(r => ({ label: r.mode, value: r.pct, display: `${r.pct}%` })),
-    { style: "wide", reference: 50 }), "The dashed line marks the proposed 50% target.") +
-  takeaway("A likely explanation is that more bots after losses soften losing runs and help keep players engaged. The study can’t establish the designers’ intent.") +
-  note(claim.limits))
 put("caveats", list(study.caveats))
-
-const sample = study.sample
-put("sample", `<p>${study.meta.data_window}.</p>
-  <p>From ${num(sample.clans_discovered)} clans discovered, we sampled ${num(sample.clans_sampled)}. Of ${num(sample.focal_players)} focal players, ${num(sample.focal_with_ladder)} had ladder battles. Their ${num(sample.ladder_battles)} battles included ${num(sample.distinct_opponents)} distinct opponents. We fetched ${num(sample.profiles_fetched)} opponent profiles and ${num(sample.opponent_logs_fetched)} opponent logs.</p>
-  <p>Before filtering for the bot analysis, the ranked sample included Path of Legends (${sample.pol_battles}), Seasonal Trophy Road (${sample.seasonal_battles}) and Royal Duel (${sample.duel_battles} battles).</p>` +
-  details("How players and battles were selected", `<p>${sample.method}</p>`))
+put("sample", `<p>I pulled the data on December 11, 2026 from the official Clash Royale API, through the RoyaleAPI proxy. Most battles are from December 4 to 11, and the oldest is from October 1.</p>
+  <p>I found 74,287 clans and sampled 1,980 of them. Of the 3,631 players I followed, 3,190 had Trophy Road battles. Their 67,045 battles included 63,045 distinct opponents. I fetched 48,827 opponent profiles and 19,665 opponent battle logs.</p>
+  <p>On top of that there are 34,152 Path of Legends battles, 14,140 Seasonal Trophy Road battles and 869 Royal Duel battles.</p>` +
+  details("How players and battles were selected", `<p>I found clans by searching 262 locations and about 150 common name words, then sampled 1,980 of them spread across clan scores. Members active in the last 36 hours were grouped into 1,000-trophy ranges, and I topped these up with their human opponents (at most about 40% per range, without the battle I found them through). A battle that shows up in two logs is counted once.</p>`))
 
 const datasets = [
   ["clashroyalemm-tables-v1.zip", "58 MB", "Every Parquet table, the model parameters and the crawl state in one zip (not the CSV copies or the raw cache)"],
-  ["claims_battles.parquet", "6 MB", "Main analysis table of 67,045 Trophy Road battles. One row per player and battle with opponent bot label, streak and deck strength."],
-  ["battles.parquet", "7 MB", "All parsed ladder battles before filtering (68,361 rows), including both decks"],
-  ["opps.parquet", "5 MB", "63,983 opponents with profile and battle-log reciprocity features"],
+  ["claims_battles.csv.gz ranked_battles.csv.gz labels.csv.gz", "16 MB", "The main tables as gzipped CSV, with every column"],
+  ["claims_battles.parquet", "6 MB", "67,045 Trophy Road battles. One row per player and battle with opponent bot label, streak and deck strength."],
+  ["ranked_battles.parquet", "6 MB", "51,974 Path of Legends, Seasonal and Royal Duel battles with labels and streaks, before the last filters"],
+  ["battles.parquet", "7 MB", "All parsed Trophy Road battles before filtering (68,361 rows), including both decks"],
+  ["opps.parquet", "5 MB", "63,983 opponents with their profile and battle-log check"],
   ["labels.parquet", "0.5 MB", "Bot or human label per opponent and how it was decided"],
-  ["focal.parquet", "0.4 MB", "3,631 sampled players and how they entered the sample"],
-  ["ranked_battles.parquet", "6 MB", "51,974 Path of Legends, Seasonal and Royal Duel battles with labels and streaks"],
+  ["focal.parquet", "0.4 MB", "The 3,631 sampled players and how they entered the sample"],
   ["ranked_battles_raw.parquet ranked_opps.parquet ranked_focal.parquet", "9 MB", "Ranked inputs before analysis"],
-  ["matchup_base.parquet matchup_scores.parquet matchup_params.json matchup_params.npz", "13 MB", "Matchup-model inputs, out-of-fold scores and fitted parameters"],
-  ["matchup_streak_null.npz", "1 MB", "Permutation null distributions from the counter-matchmaking test"],
-  ["reference_profiles.parquet", "<1 MB", "The 1,000 clearly real reference accounts used to check false positives"],
-  ["crawl.sqlite ranked_crawl.sqlite reference.sqlite", "26 MB", "Crawl state documenting how each player entered the sample"],
-  ["claims_battles.csv.gz ranked_battles.csv.gz labels.csv.gz", "16 MB", "Main tables as gzipped CSV for spreadsheets"],
+  ["matchup_base.parquet matchup_scores.parquet matchup_params.json matchup_params.npz", "13 MB", "Matchup model inputs, scores and fitted parameters"],
+  ["matchup_streak_null.npz", "1 MB", "Shuffled results behind the p values"],
+  ["reference_profiles.parquet", "<1 MB", "The 1,000 clearly real accounts used to check false positives"],
+  ["crawl.sqlite ranked_crawl.sqlite reference.sqlite", "26 MB", "Crawl state showing how each player entered the sample"],
   ["cache.sqlite", "1.5 GB", "Every raw API response (106k) for rebuilding the tables from scratch"],
-  ["SHA256SUMS.txt", "—", "Checksums"]
+  ["SHA256SUMS.txt", "<1 MB", "Checksums"]
 ]
-put("files", table("Release downloads", ["Download", "Size", "Contents"],
+put("files", details("All downloads", table("Release downloads", ["Download", "Size", "Contents"],
   datasets.map(([names, size, description]) => [
-    names.split(" ").map(file => `<a href="${study.meta.repo}/releases/download/data-v1/${file}">${file}</a>`).join(" "),
-    size, description
-  ]), "downloads"))
+    names.split(" ").map(file => `<a href="${repo}/releases/download/data-v1/${file}">${file}</a>`).join(" "), size, description
+  ]), "downloads")))
 
 document.querySelectorAll("pre").forEach(pre => {
   const copy = document.createElement("button")
+  copy.type = "button"
   copy.textContent = "Copy"
   copy.setAttribute("aria-live", "polite")
   pre.prepend(copy)
@@ -256,55 +170,11 @@ document.querySelectorAll("pre").forEach(pre => {
     const block = pre.querySelector("code")
     try {
       await navigator.clipboard.writeText(block.textContent)
-      copy.textContent = "Copied ✓"
+      copy.textContent = "Copied"
     } catch {
-      const range = document.createRange()
-      range.selectNodeContents(block)
-      const selection = window.getSelection()
-      selection.removeAllRanges()
-      selection.addRange(range)
+      getSelection().selectAllChildren(block)
       copy.textContent = "Text selected"
     }
     setTimeout(() => { copy.textContent = "Copy" }, 2200)
   }
 })
-
-const root = document.documentElement
-const theme = $("#theme")
-const syncTheme = () => theme.setAttribute("aria-pressed", getComputedStyle(root).colorScheme === "dark")
-syncTheme()
-matchMedia("(prefers-color-scheme: dark)").onchange = syncTheme
-theme.onclick = () => {
-  root.dataset.theme = theme.getAttribute("aria-pressed") === "true" ? "light" : "dark"
-  syncTheme()
-  try { localStorage.setItem("theme", root.dataset.theme) } catch {}
-}
-const menu = $("#menu")
-function setMenu(open) {
-  menu.setAttribute("aria-expanded", open)
-  $("#nav").classList.toggle("open", open)
-  if (open) $("#nav a").focus()
-}
-menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true")
-document.addEventListener("click", event => {
-  if (!menu.contains(event.target)) setMenu(false)
-})
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
-    setMenu(false)
-    menu.focus()
-  }
-})
-
-const links = [...document.querySelectorAll("nav a")]
-function trackReading() {
-  const active = links.filter(a => $(a.hash).getBoundingClientRect().top <= 120).pop()
-  links.forEach(a => {
-    if (a === active) a.setAttribute("aria-current", "location")
-    else a.removeAttribute("aria-current")
-  })
-  $("#progress").style.transform = `scaleX(${scrollY / (root.scrollHeight - innerHeight)})`
-}
-addEventListener("scroll", trackReading, { passive: true })
-addEventListener("resize", trackReading)
-trackReading()
