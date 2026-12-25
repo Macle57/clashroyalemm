@@ -8,7 +8,7 @@ Stages
   crawl    crawl.py discover/members/run, validate_fetch.py, ranked_crawl.py seed/run  (network; not automated)
   build    build.py -> battles/opps/focal; ranked_build.py -> ranked_battles_raw/opps/focal; ranked_modes.py
   analyze  analyze_bots -> analyze_claims -> supplement -> clancheck (only with the cache) -> ranked_analyze
-           -> matchup_model -> matchup_interactions -> matchup_streak -> matchup_ranked -> winrate_check
+           -> matchup_model -> matchup_interactions -> matchup_streak -> matchup_ranked -> winrate_check -> site_numbers
 
 `analyze` first deletes the derived tables (labels, claims_battles, matchup_*, ranked_battles) so that every
 number is recomputed from the base tables. Pass --keep to reuse them instead.
@@ -23,7 +23,7 @@ from crapi import DATA_DIR, LOG_DIR
 
 BUILD = ["build.py", "ranked_build.py", "ranked_modes.py"]
 ANALYZE = ["analyze_bots.py", "analyze_claims.py", "supplement.py", "clancheck.py", "ranked_analyze.py",
-           "matchup_model.py", "matchup_interactions.py", "matchup_streak.py", "matchup_ranked.py", "winrate_check.py"]
+           "matchup_model.py", "matchup_interactions.py", "matchup_streak.py", "matchup_ranked.py", "winrate_check.py", "site_numbers.py"]
 NEEDS_CACHE = {"clancheck.py", "build.py", "ranked_build.py", "ranked_modes.py"}
 DERIVED = ["labels", "claims_battles", "matchup_base", "matchup_scores", "ranked_battles"]
 CRAWL = """Crawl commands (each is resumable; responses are cached in data/cache.sqlite):

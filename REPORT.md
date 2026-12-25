@@ -181,7 +181,13 @@ Design: the expected matchup vs the actual opponent minus the same deck vs oppon
   - Hard favourable matchups: 5.0 pp more common.
   - They are *not* picked against your deck (−0.02 pp, p = 0.63), and the gap doesn't grow after losses.
 
-**Verdict:** no evidence that matchmaking chooses decks that counter yours on win streaks, or easy decks on losing streaks, in ladder or ranked. The easier games on ladder and seasonal losing streaks come from **more bots**, not from deck picking.
+### Opponent card levels on the ladder
+Within the same player and 500-trophy band, compared with battles after one win (human opponents, `results/site_numbers.txt`):
+- After 5+ wins, opponents' cards average +0.04 levels [+0.01, +0.07]; Path of Legends +0.02 [+0.01, +0.03].
+- After 2 losses they average −0.17 levels [−0.21, −0.14], after 3–4 losses −0.16 [−0.21, −0.11]. Path of Legends shows no such drop.
+- So losing on Trophy Road brings slightly weaker humans as well as more bots; winning doesn't bring stronger ones.
+
+**Verdict:** no evidence that matchmaking chooses decks that counter yours on win streaks, or easy decks on losing streaks, in ladder or ranked. The easier games on ladder and seasonal losing streaks come mostly from **more bots**, not from deck picking.
 
 ## 8. Files
 See the README for the layout, the data downloads and how to reproduce every number.

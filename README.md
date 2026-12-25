@@ -28,7 +28,9 @@ targets 50% win rates" screenshot.
   −0.79 pp [−2.35, +0.77], permutation p = 0.36 on the ladder vs humans; nothing in Path of Legends or Seasonal
   either. Bots' decks are weaker in general but not picked against yours.
 - **No hard 50% target.** Sampled players won 64% on Trophy Road (54% vs humans, 76% vs bots), 53.9% in Path of
-  Legends, 58.9% in Seasonal. The quoted support message is unverifiable and the Reddit reply never mentions 50%.
+  Legends, 58.9% in Seasonal. Supercell's community manager said the
+  quoted support message [was incorrect](https://x.com/emilia_royale/status/2031283329094258790), and the Reddit
+  reply never mentions 50%.
 
 Caveats: the sample is engaged players (clan members and their opponents), sampled equally per 1,000-trophy band,
 mostly from Dec 4–11 2026. See [REPORT.md](REPORT.md) section 5.
@@ -55,7 +57,7 @@ datamine/   the game-file rows the report cites, with the build they came from, 
 reddit/     the "Supercell confirmed 50%" post, screenshots, and the Short's transcript
 reel/       the reel's transcript
 tools/      download_data.py, check_headlines.py, package_release.py, export_tables.py
-docs/       the GitHub Pages site
+docs/       the GitHub Pages site; tools/export_site_battles.py writes its battle table
 REPORT.md   the full write-up
 ```
 
@@ -103,6 +105,7 @@ numbers will differ.
 | analyze | `ranked_analyze.py` | ranked tables | `ranked_battles`, `ranked_*.txt` |
 | analyze | `matchup_model.py` → `matchup_interactions.py` → `matchup_streak.py` → `matchup_ranked.py` | ladder + ranked tables | `matchup_*` |
 | analyze | `winrate_check.py` | `claims_battles`, `ranked_battles` | `winrates.txt` |
+| analyze | `site_numbers.py` | ladder, ranked and matchup tables | `site_numbers.txt` |
 
 Shared modules: `crapi.py` (API client, cache, configuration), `tableio.py` (Parquet I/O), `botfeat.py` (bot
 signals), `matchup_common.py` and `matchup_arch.py` (matchup features and archetype rules).

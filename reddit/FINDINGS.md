@@ -11,12 +11,13 @@ Support reply ("Robert from Supercell", 28 Jul 2026): "In Trophy Road, matchmaki
 
 The "50%" claim comes from a Jynxzi YouTube Short linked in the comments (https://www.youtube.com/shorts/hVjLuSHZ0AM). It shows a support message signed "Mario":
 "Clash Royale matchmaking is not "rigged" to make you lose, but it is engineered to maintain ~50% win rates by pairing players based on trophy count, recent win streaks, and sometimes, specific card combinations. While many players report encountering sudden "hard counters" after winning, the system is designed to slow progression rather than a malicious, hidden cheat."
-- Its authenticity can't be verified.
-- Even if it's real, it's a front-line support answer that reads like a template or AI summary of forum talk. Nobody from the dev team has confirmed it.
+- Source: the screenshot was posted on X by @Dcmat on 2026-03-09 (https://x.com/Dcmat/status/2031116000590971123), with the same red underlines as in the Short.
+- Emilia (@emilia_royale, Clash Royale Community Manager) replied on 2026-03-10: "I can confirm that the answer provided in this case by support was incorrect, and we're taking the proper actions on our side to prevent it from happening again!" (https://x.com/emilia_royale/status/2031283329094258790)
+- So the message appears to be a real support answer, but Supercell says its content is wrong.
 
 Checked against our data:
 - Pairs by trophy count: TRUE (also in the game files).
-- Uses recent win streaks: PARTLY TRUE, but through bots. After 5+ losses most Trophy Road opponents are bots (players win ~76% vs bots); after win streaks there are fewer bots. Human opponents barely change (about 1 point higher career win rate after wins). Path of Legends has no bots and no streak effect.
+- Uses recent win streaks: PARTLY TRUE, but through bots. After 5+ losses most Trophy Road opponents are bots (players win ~76% vs bots); after win streaks there are fewer bots. Human opponents barely change after wins; after 2 or more losses their cards average about 0.16 levels lower (`results/site_numbers.txt`). Path of Legends has no bots and no streak effect.
 - Uses specific card combinations / hard counters after winning: NOT SEEN in ladder, Path of Legends or Seasonal. The minimum detectable shift was 0.5–2.4 pp of matchup odds.
 - Maintains ~50% win rate: NOT as a hard target. Sampled players won 64% on Trophy Road (54% vs humans, 76% vs bots), 53.9% in Path of Legends, 58.9% in Seasonal and 55.2% in Royal Duel. The sample leans toward active, climbing players and the period right after the Dec 7 season reset.
 - What probably feels like "50% engineering": bots served after losing streaks cushion losing runs. That is a retention mechanic, not deck targeting.
