@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Is Clash Royale matchmaking rigged?</title>
+  <meta name="description" content="I checked 116,206 Clash Royale battles for bots and rigged matchups. Trophy Road is full of bots, Path of Legends has none, and win streaks don't get you hard counters.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/theme.js"></script>
+  <script defer src="assets/findings.js"></script>
+  <script defer src="assets/report.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the post</a>
+<div class="top">
+  <a href="https://github.com/Macle57/clashroyalemm">GitHub</a>
+  <button id="theme" type="button">Dark mode</button>
+</div>
+<main id="main">
+  <h1>Is Clash Royale matchmaking rigged?</h1>
+  <p class="lead">Many people believe clash royale mm to be rigged, or cluttered with bots, and it's only partly true. So I pulled 116,206 battles from the official API in <time datetime="2026-12">December 2026</time> and checked.</p>
+  <noscript><p>The charts and tables on this page need JavaScript. You can still <a href="https://github.com/Macle57/clashroyalemm/releases/tag/data-v1">get the data</a>.</p></noscript>
+
+  <section id="bots">
+    <h2>Bots, bots, and more bots...</h2>
+    <p>Well this is only true if you are playing trophy road, where <strong>46% of the battles</strong> I checked were against bots. Even there, you mostly face bots if you are overlevelled, in a losing streak, or in the lower trophy range (under 7,000). Also if ur last opponent was a bot, there's a 69% chance the next one is too, vs 27% after a human.</p>
+    <p>If none of that is you, bots don't fully go away tho. Above 7,000 trophies with normal card levels, it's still about 1 in 4 battles after a win, and 1 in 8 once u've won 3+ in a row.</p>
+    <p>Which to be fair is a good design, since overlevelled players can get to an appropriate range where they can fight others of similar level, without needing to crush lower level players, improving everyone's experience. And if u're in a losing streak, it helps you maybe break the tilt cycle. And for beginners, it helps you start out.</p>
+
+    <div id="trophies"></div>
+
+    <h3>Losing streaks</h3>
+    <p>The more you lose in a row, the more bots you get. After one loss it's about a coin flip, after 7+ losses it's 83%.</p>
+    <div id="streak"></div>
+    <p><strong>Weird thing, bots go back up after 7+ wins.</strong> That's not the game punishing u for winning. A third of those 7+ win streaks happen under 1,000 trophies, where new players are farming bots all day (83% of those battles are bots). Take that range out and it drops from 42% to 21%, and above 7,000 trophies it's just 5%. The dashed line fixes this by giving every streak the same mix of trophy ranges, and there it just keeps going down.</p>
+
+    <h3>Being overlevelled</h3>
+    <p>If your cards are 2+ levels above what others at your trophies have, about 3 in 4 of your battles are bots.</p>
+    <div id="strength"></div>
+
+    <h3>Path of Legends is bot free</h3>
+    <p>Important, I couldn't find a single bot battle in path of legends at any rank, all are humans. That's 0 out of 34,152 battles, across all 7 leagues.</p>
+    <div id="modes"></div>
+  </section>
+
+  <section id="method">
+    <h2>How bots were identified</h2>
+    <p>I checked both sides of the battle. If the opponent’s log included the same battle and went back more than 24 hours, I labelled them human. If the battle was missing from a log with fewer than 25 entries, I labelled them a bot. I set ambiguous cases aside, including full logs where older battles could have dropped off.</p>
+    <div id="signals"></div>
+    <h3>How to check an opponent by hand</h3>
+    <ol class="recipe" id="recipe"></ol>
+    <h3>Can bots show a clan?</h3>
+    <p>None did in the API data. A clan appeared in <strong>0/31,005</strong> bot battles and <strong>0/27,194</strong> bot profiles. Among opponents showing a clan, <strong>0/7,967</strong> were bots. The API can’t tell me if the game displays a clan only on screen.</p>
+  </section>
+
+  <section id="rigged">
+    <h2>Matchmaking rigged??</h2>
+    <p>Well at first thought, it doesn't make much sense, since rigging against you means rigging it in someone's favour. But it kind of starts making sense if they want everyone to have a 50% winrate, so losing players get good matchups, winning players get hard matchups, keeping you trapped forever!</p>
+    <p>And then this support message went around, the one <a href="https://www.youtube.com/shorts/hVjLuSHZ0AM">Jynxzi was reading</a>. There's also <a href="https://www.reddit.com/r/ClashRoyale/comments/1vi8n6n/did_supercell_just_confirm_matchmaking_to_be/">this reddit post</a> asking support the same thing.</p>
+    <figure class="shot">
+      <a href="assets/support-message.png"><img src="assets/support-message.png" width="627" height="627" loading="lazy" alt="Support chat message from Mario G: Clash Royale matchmaking is not &quot;rigged&quot; to make you lose, but it is engineered to maintain ~50% win rates by pairing players based on trophy count, recent win streaks, and sometimes, specific card combinations. While many players report encountering sudden &quot;hard counters&quot; after winning, the system is designed to slow progression rather than a malicious, hidden cheat."></a>
+      <figcaption>Screenshot <a href="https://x.com/Dcmat/status/2031116000590971123">posted by @Dcmat on X</a>, 9 March 2026. The next day Emilia, Clash Royale's community manager, <a href="https://x.com/emilia_royale/status/2031283329094258790">replied</a> that “the answer provided in this case by support was incorrect”.</figcaption>
+    </figure>
+    <p>So Supercell says that reply was wrong, but I wanted to see it in the data myself. I decided to end it once and for all. I went over almost 30k matches in path of legends, and 90k+ across trophy road, seasonal and path of legends, and tried to find a correlation between a win streak and getting hard counters.</p>
+
+    <h3>What even is a hard counter?</h3>
+    <p>Ofc this begs the question, how do I classify a hard counter? Well I took various matchup pairs, and saw how likely one is to win against the other. For example xbow vs recruits: recruits has a winrate of <strong>66% over 88 matches</strong> with about equal card levels.</p>
+    <div id="pairs"></div>
+    <p>Then I did this for every card and every pair of cards, using 36k human vs human battles. So for any two decks I get a win chance before the match even starts, ignoring card levels. Under 40% is a hard counter, over 60% means you're the one hard countering them. This helps me statistically classify which matches were hard counters.</p>
+    <div id="model"></div>
+
+    <h3>So, is it rigged?</h3>
+    <p>With this information, I was armed to find out once and for all if the mm is rigged, and turns out, <strong>it's NOT RIGGED at all!!</strong></p>
+    <p>If winning got you hard countered, people on a win streak would run into way more hard counters than normal. So I compared two things: how many they actually got, and how many the same decks would get against random opponents from the same league and day.</p>
+    <p>After 5+ wins in a row in path of legends, they got hard countered in 13.2% of matches. With random opponents it would be 13.1%. So a win streak changes basically nothing, that tiny gap is just luck. Trophy road is the same story, 18.8% vs 18.2%.</p>
+    <details>
+      <summary>How I calculated this</summary>
+      <ol>
+        <li>I took every path of legends match vs a human where the player had just won 5+ in a row. That's 1,336 matches.</li>
+        <li>For each one I checked the player's win chance against the deck they actually faced. Under 40% counts as a hard counter. That gives the 13.2%.</li>
+        <li>Then I kept the player's deck, but swapped the opponent for every deck that other players in my data faced in the same league on the same day. Those opponents have nothing to do with this player's streak. The share of them that would be a hard counter, averaged over all 1,336 matches, is the 13.1%.</li>
+      </ol>
+      <p>Trophy road works the same way with 3,772 matches, but the swapped opponents come from the same 100 trophy range and the same 12 hours. With this many matches, 1 to 2 points either way is normal luck.</p>
+    </details>
+    <div id="counters"></div>
+
+    <h3>Do you face higher card levels on a win streak?</h3>
+    <p>Nope. After 5+ wins, opponents' cards are on average 0.02 levels higher in path of legends and 0.04 in trophy road. That's basically nothing, like one of their 8 cards being one level higher, once every 3 to 6 matches.</p>
+    <div id="levels"></div>
+    <p>One thing I did notice, after 2 to 4 losses in a row on trophy road, the humans u face have slightly weaker cards (about 0.16 levels lower). So if anything trophy road is a bit nicer to you when you're losing, same as with the bots. Path of legends doesn't do this.</p>
+  </section>
+
+  <section id="sample-info">
+    <h2>Inside the sample</h2>
+    <div id="sample"></div>
+  </section>
+
+  <section id="limits">
+    <h2>What this study can’t tell us</h2>
+    <ul id="caveats"></ul>
+  </section>
+
+  <section id="downloads">
+    <h2>Download the data</h2>
+    <p><a class="button" href="battles.html">Browse all 116,206 battles</a></p>
+    <p>Opens as a table right in your browser. You can search a player tag or a card, filter it, and save it as a normal .csv for Excel or Google Sheets.</p>
+    <p>Want everything? These are the full tables. Player tags and names are public Clash Royale API data, and every column is explained in the <a href="https://github.com/Macle57/clashroyalemm/blob/dev/data/README.md">data README</a>.</p>
+    <div id="files"></div>
+  </section>
+
+  <section id="reproduce">
+    <h2>Reproduce it</h2>
+    <h3>Set up the repository with Python 3.12</h3>
+    <pre><code>git clone https://github.com/Macle57/clashroyalemm.git
+cd clashroyalemm
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt</code></pre>
+    <p>On Windows, use <code>.venv\Scripts\pip</code> for the install step. Activate the virtual environment before continuing.</p>
+    <h3>Download the tables and verify the headlines</h3>
+    <p>The downloader verifies checksums. Analysis takes about an hour and rewrites <code>results/</code>. The last command compares the results with the published numbers.</p>
+    <pre><code>python tools/download_data.py
+python pipeline/run.py analyze
+python tools/check_headlines.py</code></pre>
+    <h3>Optional full rebuild from raw responses</h3>
+    <pre><code>python tools/download_data.py --cache
+python pipeline/run.py build analyze</code></pre>
+    <p>A new crawl needs your own <code>CR_API_TOKEN</code> (see <code>config.example.env</code>) and samples different players and dates.</p>
+  </section>
+</main>
+<footer>Data from the official Clash Royale API. Not affiliated with or endorsed by Supercell.</footer>
+</body>
+</html>

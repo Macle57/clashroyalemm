@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>All the battles, Clash Royale matchmaking</title>
+  <meta name="description" content="Browse, filter and download the 116,206 Clash Royale battles behind the post.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/theme.js"></script>
+  <script defer src="assets/battles-data.js"></script>
+  <script defer src="assets/battles.js"></script>
+</head>
+<body>
+<div class="top wide">
+  <a href="index.html">Back to the post</a>
+  <button id="theme" type="button">Dark mode</button>
+</div>
+<main class="wide">
+  <h1>All the battles</h1>
+  <p>Every battle I checked. Player tags and names are public Clash Royale API data, and times are UTC.</p>
+  <form class="filters" id="filters">
+    <label>Mode<select name="mode"><option value="">All modes</option></select></label>
+    <label>Opponent<select name="bot"><option value="">Bots and humans</option><option value="1">Bots</option><option value="0">Humans</option></select></label>
+    <label>Streak before<select name="streak">
+      <option value="">Any</option><option value="5">5+ wins</option><option value="3">3+ wins</option><option value="1">1+ wins</option>
+      <option value="-1">1+ losses</option><option value="-3">3+ losses</option><option value="-5">5+ losses</option></select></label>
+    <label>Player tag, name or card<input name="q" type="search" placeholder="#2000QP9PRU or X-Bow" autocomplete="off"></label>
+  </form>
+  <div class="pager">
+    <button type="button" id="prev">Previous</button>
+    <button type="button" id="next">Next</button>
+    <span id="status" role="status">Loading battles…</span>
+    <button type="button" class="button" id="save" disabled>Download as CSV</button>
+  </div>
+  <div class="scroll battles" role="region" aria-label="Battles" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Time</th><th scope="col">Mode</th><th scope="col">Player</th><th scope="col">Trophies</th><th scope="col">Streak before</th><th scope="col">Result</th><th scope="col">Opponent</th><th scope="col">Bot?</th><th scope="col">Card levels</th><th scope="col">Player's deck</th><th scope="col">Opponent's deck</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>
