@@ -24,7 +24,7 @@
   <noscript><p>The charts and tables on this page need JavaScript. You can still <a href="https://github.com/Macle57/clashroyalemm/releases/tag/data-v1">get the data</a>.</p></noscript>
 
   <section id="bots">
-    <h2>bots, bots, and more bots...</h2>
+    <h2>Bots, bots, and more bots...</h2>
     <p>Well this is only true if you are playing trophy road, where <strong>46% of the battles</strong> I checked were against bots. Even there, you mostly face bots if you are overlevelled, in a losing streak, or in the lower trophy range (under 7,000). Also if ur last opponent was a bot, there's a 69% chance the next one is too, vs 27% after a human.</p>
     <p>If none of that is you, bots don't fully go away tho. Above 7,000 trophies with normal card levels, it's still about 1 in 4 battles after a win, and 1 in 8 once u've won 3+ in a row.</p>
     <p>Which to be fair is a good design, since overlevelled players can get to an appropriate range where they can fight others of similar level, without needing to crush lower level players, improving everyone's experience. And if u're in a losing streak, it helps you maybe break the tilt cycle. And for beginners, it helps you start out.</p>
@@ -66,14 +66,15 @@
     <p>So Supercell says that reply was wrong, but I wanted to see it in the data myself. I decided to end it once and for all. I went over almost 30k matches in path of legends, and 90k+ across trophy road, seasonal and path of legends, and tried to find a correlation between a win streak and getting hard counters.</p>
 
     <h3>What even is a hard counter?</h3>
-    <p>Ofc this begs the question, how do I classify a hard counter? Well I took various matchup pairs, and saw how likely one is to win against the other. For example xbow vs recruits: recruits has a winrate of <strong>66% over 88 matches</strong> with about equal card levels. If I only count xbow cycle decks (3.3 elixir or less, so ur 3.0 and 2.9 types), it's 63% over 51 matches.</p>
+    <p>Ofc this begs the question, how do I classify a hard counter? Well I took various matchup pairs, and saw how likely one is to win against the other. For example xbow vs recruits: recruits has a winrate of <strong>66% over 88 matches</strong> with about equal card levels.</p>
     <div id="pairs"></div>
     <p>Then I did this for every card and every pair of cards, using 36k human vs human battles. So for any two decks I get a win chance before the match even starts, ignoring card levels. Under 40% is a hard counter, over 60% means you're the one hard countering them. This helps me statistically classify which matches were hard counters.</p>
     <div id="model"></div>
 
     <h3>So, is it rigged?</h3>
     <p>With this information, I was armed to find out once and for all if the mm is rigged, and turns out, <strong>it's NOT RIGGED at all!!</strong></p>
-    <p>After 5+ wins in a row in path of legends, 13.2% of matches were hard counters. If mm didn't care about your streak at all, you'd expect 13.1%. Trophy road is the same story, 18.8% vs 18.2%.</p>
+    <p>If winning got you hard countered, people on a win streak would run into way more hard counters than normal. So I compared two things: how many they actually got, and how many the same decks would get against random opponents from the same league and day.</p>
+    <p>After 5+ wins in a row in path of legends, they got hard countered in 13.2% of matches. With random opponents it would be 13.1%. So a win streak changes basically nothing, that tiny gap is just luck. Trophy road is the same story, 18.8% vs 18.2%.</p>
     <div id="counters"></div>
 
     <h3>Do you face higher card levels on a win streak?</h3>
