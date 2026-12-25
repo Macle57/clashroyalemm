@@ -1,7 +1,7 @@
 RANKED / COMPETITIVE MODES: BOTS, STREAKS, RATING MECHANICS  (data pulled 2026-12-11, official API via proxy.royaleapi.dev)
 Brackets are 95% CIs (Wilson; exact Clopper-Pearson when a count is 0). Detail: ranked_bots.txt, ranked_streaks.txt, ranked_rating.txt, ranked_modes.txt.
 
-0. MODES (results/ranked_modes.txt lists every type/gameMode combination in the cache, 379k unique battles)
+0. MODES (results/ranked_modes.txt lists every type/gameMode combination in the cache, 1.57M unique battles)
 - Path of Legends ("pol"): type pathOfLegend, gameMode Ranked1v1_NewArena (72000450) / Ranked1v1_NewArena2 (72000464),
   leagueNumber 1-7. League 7 is the Elo league (startingTrophies = rating, real trophyChange). Leagues 1-6 are a step
   ladder; the API shows no rating, the winner gets a fixed placeholder trophyChange=+30 and the loser none.
