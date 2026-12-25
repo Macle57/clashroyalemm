@@ -1,5 +1,6 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
 
 # clashRoyaleMM
 
-Created in [T3 Code](https://t3.codes).
+Fetches clash royale battle logs, runs some analysis scripts on them, to see if matchmaking is rigged and how many bots are there
+
+checkout: https://macle57.github.io/clashroyalemm/
