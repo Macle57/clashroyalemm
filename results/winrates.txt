@@ -1,0 +1,5 @@
+# Win rates of the sampled players (draws excluded)
+ladder (main Trophy Road): n=67040 win=0.640 | vs humans 0.539 (n=36039) | vs bots 0.757 (n=31001)
+ranked duel: n=919 win=0.552 | vs humans/unknown 0.552 (n=919)
+ranked pol: n=35861 win=0.539 | vs humans/unknown 0.539 (n=35861)
+ranked seasonal: n=14304 win=0.589 | vs humans/unknown 0.552 (n=12269) | vs bots 0.814 (n=2035)

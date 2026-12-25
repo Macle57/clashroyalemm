@@ -1,0 +1,212 @@
+# Ranked modes: sample and bot detection
+
+Mode mapping (API battle fields -> mode):
+  pol      = type 'pathOfLegend', gameMode Ranked1v1_NewArena (72000450) / Ranked1v1_NewArena2 (72000464); leagueNumber 1-7
+             (league 7 = Elo league: startingTrophies = rating, real trophyChange; leagues 1-6: step ladder, no rating in API)
+  seasonal = type 'trail', gameMode 'Ladder' (72000006), arena SeasonalArenas_202612_Arena1/2 (Seasonal Dual Trophy Road, 14k+)
+  duel     = type 'competitiveDuel', gameMode Competitive_Multideck (72000513), deckSelection quadDeckPick (Royal Duel event, best of 3)
+  Other league-like trails (Chaos_1v1_Draft, MegaDraft, 2v2 TeamVsTeam, Challenge_AllCards...) are event/challenge modes
+  without a visible rating; not analysed. Full combination list: results/ranked_modes.txt
+
+Focal players: 2282  by entry: {'snowball': 1911, 'ladder_crawl:clan_member': 200, 'clan_member': 104, 'ladder_crawl:snowball': 50, 'pol_lb': 17}
+Battles (all focal rows): 51974  unique (deduplicated, referrer battles removed): 50714
+Unique battles by stratum: {'duel': 942, 'pol_L1': 4743, 'pol_L2': 4990, 'pol_L3': 7014, 'pol_L4': 7012, 'pol_L5': 4258, 'pol_L6': 3866, 'pol_L7': 3747, 'seasonal': 14142}
+Distinct focal players with >=1 PoL battle: 1618 ; seasonal: 764
+PoL focal players by current league (profile): {1: 321, 2: 262, 3: 332, 4: 314, 5: 164, 6: 145, 7: 81}
+Battle dates (UTC) per mode:
+  duel      2026-11-13 .. 2026-12-11, median 2026-12-11, share since Dec 1: 67.0%
+  pol       2026-10-02 .. 2026-12-11, median 2026-12-10, share since Dec 1: 98.5%
+  seasonal  2026-10-05 .. 2026-12-11, median 2026-12-10, share since Dec 1: 97.5%
+Opponent lookups: profile fetched for 17241 of 44942 distinct opponents; own battle log for 10483
+Opponent coverage per unique battle: profile 38.2%, clan shown (no profile) 58.7%, unlabelled 3.1%
+
+## 1. Reciprocity ground truth (opponent's own battle log)
+bot = battle missing from the opponent's log while that log has <25 entries (or is empty); human = present and the log reaches back >24 h
+Reciprocity outcome per unique battle, by mode:
+  duel      {'nolog': 873, 'present': 63, 'indeterminate': 6}
+  pol       {'nolog': 30796, 'present': 2336, 'indeterminate': 2107, 'missing_longlog': 369, 'log_before_battle': 22}
+  seasonal  {'nolog': 7724, 'present': 4826, 'indeterminate': 1311, 'missing_longlog': 277, 'log_before_battle': 4}
+Ground truth per unique battle, by stratum:
+  duel      {'human': 52, 'present_transient': 11}
+  pol_L1    {'human': 325, 'present_transient': 14}
+  pol_L2    {'human': 243, 'present_transient': 26}
+  pol_L3    {'human': 302, 'present_transient': 56}
+  pol_L4    {'human': 258, 'present_transient': 163}
+  pol_L5    {'present_transient': 221, 'human': 134}
+  pol_L6    {'present_transient': 262, 'human': 73}
+  pol_L7    {'present_transient': 159, 'human': 98}
+  seasonal  {'human': 2732, 'bot_247': 1979, 'present_transient': 388}
+Ground truth (extended): bot = transient-log bot (battle missing from a <25-entry log) OR persistent-log bot (own log
+>60 entries, all in one ranked mode, never in a clan; the API trims real players' logs: max 46 entries among the
+non-flagged accounts here); human = battle present, log reaches back >24 h, log <=60 entries.
+Accounts with an oversized log (>60): 1825; of these all-one-mode 99.95% [99.69-99.99] (1824/1825), never in own clan 99.95% [99.69-99.99] (1824/1825), log win rate <40% 96.00% [95.00-96.81] (1752/1825),
+  machine pace (>=3 battles/h over >=12 h) 88.33% [86.77-89.72] (1612/1825); log entries <=46 among all other opponents with a log: 99.99% [99.93-100.00] (8657/8658)
+Persistent-log bot accounts: 1824; log entries {500: 1748, 487: 2, 458: 2}; UTC hours of day covered: median 24 (min 12); battles/hour median 6.9;
+  win rate in own log median 0.22; share of log in the seasonal ladder median 1.00; largest log among other opponents with a log: 63
+Ground truth counts per unique battle, by stratum (extended):
+  duel      {'human': 52, 'present_transient': 11}
+  pol_L1    {'human': 325, 'present_transient': 14}
+  pol_L2    {'human': 243, 'present_transient': 26}
+  pol_L3    {'human': 302, 'present_transient': 56}
+  pol_L4    {'human': 258, 'present_transient': 163}
+  pol_L5    {'present_transient': 221, 'human': 134}
+  pol_L6    {'present_transient': 262, 'human': 73}
+  pol_L7    {'present_transient': 159, 'human': 98}
+  seasonal  {'human': 2732, 'bot_247': 1979, 'present_transient': 388}
+Persistent-log bots whose battle IS present in their own log (reciprocity alone would call them human): 86.21% [84.62-87.65] (1706/1979)
+
+### Seasonal ladder: labelled opponents with a profile: bots 1824, humans 1716
+| signal | recall on bots | false-positive rate on humans |
+|---|---|---|
+| profile returns 404 | 0.00% [0.00-0.20] (0/1824) | 0.00% [0.00-0.21] (0/1716) |
+| no clan on profile | 100.00% [99.80-100.00] (1824/1824) | 58.68% [56.34-60.99] (1007/1716) |
+| no 'YearsPlayed' badge | 100.00% [99.80-100.00] (1824/1824) | 0.93% [0.57-1.51] (16/1716) |
+| 'Team Player' achievement = 0 (never joined a clan) | 100.00% [99.80-100.00] (1824/1824) | 1.86% [1.32-2.62] (32/1716) |
+| totalDonations > 0 but never joined a clan | 100.00% [99.80-100.00] (1824/1824) | 0.00% [0.00-0.21] (0/1716) |
+| expLevel == minimum expLevel for its King Tower level | 100.00% [99.80-100.00] (1824/1824) | 2.86% [2.17-3.75] (49/1716) |
+| career win rate < 40% | 27.14% [25.15-29.23] (495/1824) | 0.12% [0.03-0.42] (2/1716) |
+| >2000 battles but 0 clan cards & 0 war wins | 100.00% [99.80-100.00] (1824/1824) | 47.32% [44.97-49.69] (812/1716) |
+| legacyTrophyRoadHighScore missing | 100.00% [99.80-100.00] (1824/1824) | 19.46% [17.66-21.40] (334/1716) |
+| tournamentBattleCount = 0 | 98.14% [97.41-98.66] (1790/1824) | 8.86% [7.60-10.30] (152/1716) |
+| starPoints field absent (API only) | 100.00% [99.80-100.00] (1824/1824) | 0.00% [0.00-0.21] (0/1716) |
+| totalExpPoints = 0 (API only) | 100.00% [99.80-100.00] (1824/1824) | 0.00% [0.00-0.21] (0/1716) |
+| tag id >= 20.3e9 (account created recently) | 100.00% [99.80-100.00] (1824/1824) | 4.49% [3.61-5.57] (77/1716) |
+| generated-looking name (prefix+Word) | 14.04% [12.52-15.70] (256/1824) | 0.29% [0.12-0.68] (5/1716) |
+| name ends in decoration glyph (~ ‼ ★ | ...) | 8.06% [6.90-9.40] (147/1824) | 0.64% [0.36-1.14] (11/1716) |
+| battle log < 25 entries, all within 24h | 0.00% [0.00-0.20] (0/1824) | 0.00% [0.00-0.21] (0/1716) |
+| battle log contains only Trophy Road ladder | 0.00% [0.00-0.20] (0/1824) | 0.00% [0.00-0.21] (0/1716) |
+| own battle log >= 100 entries (API logs of real players hold ~30) | 99.89% [99.60-99.97] (1822/1824) | 0.00% [0.00-0.21] (0/1716) |
+| own log (>=20) entirely one ranked mode | 100.00% [99.80-100.00] (1824/1824) | 44.46% [42.13-46.82] (763/1716) |
+| win rate in own log < 35% (>=20 battles) | 94.35% [93.20-95.32] (1721/1824) | 0.70% [0.40-1.22] (12/1716) |
+| never shows a clan in own log | 100.00% [99.80-100.00] (1824/1824) | 52.97% [50.61-55.32] (909/1716) |
+| FINGERPRINT (ladder rule: never in clan & no YearsPlayed & exp at KT minimum & no clan) | 100.00% [99.80-100.00] (1824/1824) | 0.00% [0.00-0.21] (0/1716) |
+Bots missing the fingerprint: 0
+Humans matching the fingerprint: 0
+Per-battle agreement of the fingerprint with ground truth: 100.00% [99.90-100.00] (3707/3707)
+
+### Path of Legends: labelled opponents with a profile: bots 0, humans 712
+| signal | recall on bots | false-positive rate on humans |
+|---|---|---|
+| profile returns 404 | n/a | 0.00% [0.00-0.52] (0/712) |
+| no clan on profile | n/a | 49.44% [45.78-53.10] (352/712) |
+| no 'YearsPlayed' badge | n/a | 0.14% [0.02-0.79] (1/712) |
+| 'Team Player' achievement = 0 (never joined a clan) | n/a | 0.28% [0.08-1.02] (2/712) |
+| totalDonations > 0 but never joined a clan | n/a | 0.00% [0.00-0.52] (0/712) |
+| expLevel == minimum expLevel for its King Tower level | n/a | 5.06% [3.67-6.92] (36/712) |
+| career win rate < 40% | n/a | 0.42% [0.14-1.23] (3/712) |
+| >2000 battles but 0 clan cards & 0 war wins | n/a | 36.80% [33.34-40.40] (262/712) |
+| legacyTrophyRoadHighScore missing | n/a | 11.52% [9.38-14.07] (82/712) |
+| tournamentBattleCount = 0 | n/a | 2.81% [1.83-4.30] (20/712) |
+| starPoints field absent (API only) | n/a | 0.00% [0.00-0.52] (0/712) |
+| totalExpPoints = 0 (API only) | n/a | 0.00% [0.00-0.52] (0/712) |
+| tag id >= 20.3e9 (account created recently) | n/a | 1.97% [1.17-3.27] (14/712) |
+| generated-looking name (prefix+Word) | n/a | 0.42% [0.14-1.23] (3/712) |
+| name ends in decoration glyph (~ ‼ ★ | ...) | n/a | 0.98% [0.48-2.02] (7/712) |
+| battle log < 25 entries, all within 24h | n/a | 0.00% [0.00-0.52] (0/712) |
+| battle log contains only Trophy Road ladder | n/a | 0.00% [0.00-0.52] (0/712) |
+| own battle log >= 100 entries (API logs of real players hold ~30) | n/a | 0.00% [0.00-0.52] (0/712) |
+| own log (>=20) entirely one ranked mode | n/a | 46.35% [42.71-50.02] (330/712) |
+| win rate in own log < 35% (>=20 battles) | n/a | 8.15% [6.35-10.39] (58/712) |
+| never shows a clan in own log | n/a | 43.40% [39.80-47.07] (309/712) |
+| FINGERPRINT (ladder rule: never in clan & no YearsPlayed & exp at KT minimum & no clan) | n/a | 0.00% [0.00-0.52] (0/712) |
+Humans matching the fingerprint: 0
+Per-battle agreement of the fingerprint with ground truth: 100.00% [99.51-100.00] (755/755)
+
+### Royal Duel: labelled opponents with a profile: bots 0, humans 20
+| signal | recall on bots | false-positive rate on humans |
+|---|---|---|
+| profile returns 404 | n/a | 0.00% [0.00-16.84] (0/20) |
+| no clan on profile | n/a | 55.00% [34.21-74.18] (11/20) |
+| no 'YearsPlayed' badge | n/a | 5.00% [0.89-23.61] (1/20) |
+| 'Team Player' achievement = 0 (never joined a clan) | n/a | 0.00% [0.00-16.84] (0/20) |
+| totalDonations > 0 but never joined a clan | n/a | 0.00% [0.00-16.84] (0/20) |
+| expLevel == minimum expLevel for its King Tower level | n/a | 5.00% [0.89-23.61] (1/20) |
+| career win rate < 40% | n/a | 0.00% [0.00-16.84] (0/20) |
+| >2000 battles but 0 clan cards & 0 war wins | n/a | 45.00% [25.82-65.79] (9/20) |
+| legacyTrophyRoadHighScore missing | n/a | 10.00% [2.79-30.10] (2/20) |
+| tournamentBattleCount = 0 | n/a | 15.00% [5.24-36.04] (3/20) |
+| starPoints field absent (API only) | n/a | 0.00% [0.00-16.84] (0/20) |
+| totalExpPoints = 0 (API only) | n/a | 5.00% [0.89-23.61] (1/20) |
+| tag id >= 20.3e9 (account created recently) | n/a | 0.00% [0.00-16.84] (0/20) |
+| generated-looking name (prefix+Word) | n/a | 0.00% [0.00-16.84] (0/20) |
+| name ends in decoration glyph (~ ‼ ★ | ...) | n/a | 0.00% [0.00-16.84] (0/20) |
+| battle log < 25 entries, all within 24h | n/a | 0.00% [0.00-16.84] (0/20) |
+| battle log contains only Trophy Road ladder | n/a | 0.00% [0.00-16.84] (0/20) |
+| own battle log >= 100 entries (API logs of real players hold ~30) | n/a | 0.00% [0.00-16.84] (0/20) |
+| own log (>=20) entirely one ranked mode | n/a | 0.00% [0.00-16.84] (0/20) |
+| win rate in own log < 35% (>=20 battles) | n/a | 10.00% [2.79-30.10] (2/20) |
+| never shows a clan in own log | n/a | 50.00% [29.93-70.07] (10/20) |
+| FINGERPRINT (ladder rule: never in clan & no YearsPlayed & exp at KT minimum & no clan) | n/a | 0.00% [0.00-16.84] (0/20) |
+Humans matching the fingerprint: 0
+Per-battle agreement of the fingerprint with ground truth: 100.00% [83.16-100.00] (20/20)
+
+### All ranked modes pooled: labelled opponents with a profile: bots 1824, humans 2447
+| signal | recall on bots | false-positive rate on humans |
+|---|---|---|
+| profile returns 404 | 0.00% [0.00-0.20] (0/1824) | 0.00% [0.00-0.15] (0/2447) |
+| no clan on profile | 100.00% [99.80-100.00] (1824/1824) | 55.99% [54.01-57.94] (1370/2447) |
+| no 'YearsPlayed' badge | 100.00% [99.80-100.00] (1824/1824) | 0.74% [0.47-1.16] (18/2447) |
+| 'Team Player' achievement = 0 (never joined a clan) | 100.00% [99.80-100.00] (1824/1824) | 1.39% [1.00-1.94] (34/2447) |
+| totalDonations > 0 but never joined a clan | 100.00% [99.80-100.00] (1824/1824) | 0.00% [0.00-0.15] (0/2447) |
+| expLevel == minimum expLevel for its King Tower level | 100.00% [99.80-100.00] (1824/1824) | 3.51% [2.85-4.32] (86/2447) |
+| career win rate < 40% | 27.14% [25.15-29.23] (495/1824) | 0.20% [0.09-0.48] (5/2447) |
+| >2000 battles but 0 clan cards & 0 war wins | 100.00% [99.80-100.00] (1824/1824) | 44.22% [42.26-46.19] (1082/2447) |
+| legacyTrophyRoadHighScore missing | 100.00% [99.80-100.00] (1824/1824) | 17.08% [15.64-18.62] (418/2447) |
+| tournamentBattleCount = 0 | 98.14% [97.41-98.66] (1790/1824) | 7.15% [6.20-8.24] (175/2447) |
+| starPoints field absent (API only) | 100.00% [99.80-100.00] (1824/1824) | 0.00% [0.00-0.15] (0/2447) |
+| totalExpPoints = 0 (API only) | 100.00% [99.80-100.00] (1824/1824) | 0.04% [0.01-0.23] (1/2447) |
+| tag id >= 20.3e9 (account created recently) | 100.00% [99.80-100.00] (1824/1824) | 3.72% [3.04-4.54] (91/2447) |
+| generated-looking name (prefix+Word) | 14.04% [12.52-15.70] (256/1824) | 0.33% [0.17-0.64] (8/2447) |
+| name ends in decoration glyph (~ ‼ ★ | ...) | 8.06% [6.90-9.40] (147/1824) | 0.74% [0.47-1.16] (18/2447) |
+| battle log < 25 entries, all within 24h | 0.00% [0.00-0.20] (0/1824) | 0.00% [0.00-0.15] (0/2447) |
+| battle log contains only Trophy Road ladder | 0.00% [0.00-0.20] (0/1824) | 0.00% [0.00-0.15] (0/2447) |
+| own battle log >= 100 entries (API logs of real players hold ~30) | 99.89% [99.60-99.97] (1822/1824) | 0.00% [0.00-0.15] (0/2447) |
+| own log (>=20) entirely one ranked mode | 100.00% [99.80-100.00] (1824/1824) | 44.67% [42.71-46.64] (1093/2447) |
+| win rate in own log < 35% (>=20 battles) | 94.35% [93.20-95.32] (1721/1824) | 2.94% [2.34-3.69] (72/2447) |
+| never shows a clan in own log | 100.00% [99.80-100.00] (1824/1824) | 50.18% [48.20-52.16] (1228/2447) |
+| FINGERPRINT (ladder rule: never in clan & no YearsPlayed & exp at KT minimum & no clan) | 100.00% [99.80-100.00] (1824/1824) | 0.00% [0.00-0.15] (0/2447) |
+Bots missing the fingerprint: 0
+Humans matching the fingerprint: 0
+Per-battle agreement of the fingerprint with ground truth: 100.00% [99.92-100.00] (4482/4482)
+
+PoL battles missing from a short opponent log (bot-like reciprocity): 0
+
+Clan shown in battle -> fingerprint bot: 0.00% [0.00-0.03] (0/11671) ; no clan shown -> fingerprint bot: 26.36% [25.39-27.35] (2035/7720)
+
+## 2. Bot share (unique battles; label = profile fingerprint, or human when the opponent shows a clan)
+95% CI: Wilson; exact Clopper-Pearson when the count is 0.
+  duel      0.00% [0.00-0.42] (0/869)
+  pol       0.00% [0.00-0.01] (0/34152)
+  seasonal  14.39% [13.82-14.98] (2035/14140)
+Path of Legends by league:
+  league 1: 0.00% [0.00-0.08] (0/4476)
+  league 2: 0.00% [0.00-0.08] (0/4756)
+  league 3: 0.00% [0.00-0.06] (0/6661)
+  league 4: 0.00% [0.00-0.06] (0/6697)
+  league 5: 0.00% [0.00-0.09] (0/4141)
+  league 6: 0.00% [0.00-0.10] (0/3788)
+  league 7: 0.00% [0.00-0.10] (0/3633)
+PoL league 7 by rating band:
+  1000-1199: 0.00% [0.00-97.50] (0/1)
+  1200-1399: 0.00% [0.00-2.56] (0/142)
+  1400-1599: 0.00% [0.00-0.49] (0/753)
+  1600-1799: 0.00% [0.00-0.30] (0/1230)
+  1800-1999: 0.00% [0.00-0.37] (0/982)
+  2000-2199: 0.00% [0.00-0.94] (0/389)
+  2200-2399: 0.00% [0.00-2.68] (0/136)
+Seasonal ladder by starting trophies:
+  [0, 14100): 29.03% [27.70-30.39] (1274/4389)
+  [14100, 14250): 9.26% [8.45-10.14] (422/4556)
+  [14250, 14500): 5.33% [4.60-6.17] (168/3151)
+  [14500, 14750): 9.45% [8.10-10.99] (149/1577)
+  [14750, 15000): 5.20% [3.46-7.75] (22/423)
+  [15000, 15500): 0.00% [0.00-8.04] (0/44)
+  realm (arena): SeasonalArenas_202609_Arena1 0.00% [0.00-70.76] (0/3); SeasonalArenas_202610_Arena1 13.33% [3.74-37.88] (2/15); SeasonalArenas_202611_Arena1 15.69% [13.24-18.50] (115/733); SeasonalArenas_202611_Arena2 16.79% [12.79-21.73] (45/268); SeasonalArenas_202612_Arena1 15.40% [14.75-16.07] (1747/11345); SeasonalArenas_202612_Arena2 7.09% [5.99-8.38] (126/1776)
+  per focal player (mean of player shares, players with >=5 battles): 13.0%
+  by focal entry path: clan_member 13.89% [7.72-23.71] (10/72); ladder_crawl:clan_member 18.99% [15.05-23.67] (60/316); ladder_crawl:snowball 11.11% [1.99-43.50] (1/9); pol_lb 16.67% [3.01-56.35] (1/6); snowball 14.29% [13.71-14.89] (1963/13737)
+  battle-only signals on seasonal battles with a labelled opponent:
+    identical starting trophies: bots 44.08% [41.93-46.24] (897/2035), humans 53.41% [52.52-54.30] (6465/12105)
+    P(bot | no clan shown) = 54.37% [52.77-55.96] (2035/3743)
+    bot trophyChange mirrors focal: share with o_change == -f_change: 75.43% [73.51-77.25] (1535/2035)
+    deck level vs focal (o - f, mean): bots -0.136 [-0.151, -0.122] (n=2035); humans -0.021 [-0.026, -0.016] (n=12105)
+Bots met per bot account (all ranked): max 3, distinct 1878

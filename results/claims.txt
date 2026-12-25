@@ -1,0 +1,173 @@
+# Claims analysis (main Trophy Road ladder: type == 'PvP' and gameMode.name == 'Ladder')
+
+Battles: 67045 (deduplicated, referrer battles of snowball players removed, opponent label known)
+Focal players: 3190 ({'clan_member': 1749, 'snowball': 1441}); distinct opponents: 63045
+Battle dates: 20261001 .. 20261211
+
+## Claim 1: share of ladder matches against bots
+Overall (raw, per battle): 46.2% [45.9-46.6] (31005/67045)
+Mean over players of each player's bot share: 45.3% (n=3190 players); median 44.4%
+Equal weight per 1000-trophy band: 45.7%
+By focal's starting trophies:
+| trophies | battles | bot share |
+|---|---|---|
+| 0-999 | 5746 | 88.6% [87.8-89.4] (5093/5746) |
+| 1000-1999 | 5530 | 59.2% [57.9-60.5] (3273/5530) |
+| 2000-2999 | 4661 | 48.6% [47.1-50.0] (2264/4661) |
+| 3000-3999 | 4274 | 63.1% [61.7-64.6] (2699/4274) |
+| 4000-4999 | 4100 | 60.1% [58.6-61.6] (2463/4100) |
+| 5000-5999 | 4646 | 58.6% [57.2-60.0] (2722/4646) |
+| 6000-6999 | 5124 | 51.5% [50.1-52.9] (2639/5124) |
+| 7000-7999 | 5083 | 28.3% [27.1-29.5] (1438/5083) |
+| 8000-8999 | 4457 | 31.6% [30.2-32.9] (1407/4457) |
+| 9000-9999 | 4691 | 30.9% [29.6-32.2] (1449/4691) |
+| 10000-10999 | 4446 | 33.3% [32.0-34.7] (1482/4446) |
+| 11000-11999 | 4777 | 33.6% [32.3-35.0] (1607/4777) |
+| 12000-12999 | 4716 | 28.8% [27.5-30.1] (1359/4716) |
+| 13000-13999 | 4794 | 23.2% [22.0-24.4] (1110/4794) |
+By how the player entered the sample:
+  clan_member: 49.5% [48.9-50.0] (16253/32855), band-standardised 49.5%
+  snowball: 43.1% [42.6-43.7] (14752/34190), band-standardised 42.8%
+Focal win rate vs bots: 75.7% [75.2-76.1] (23460/31005); vs humans: 53.9% [53.4-54.4] (19421/36040)
+Bot side trophyChange (when focal wins): {'count': 21600.0, 'mean': -27.8, 'std': 6.0, 'min': -34.0, '25%': -30.0, '50%': -30.0, '75%': -30.0, 'max': -1.0}
+Bot side trophyChange (when focal loses): {'count': 7541.0, 'mean': 29.4, 'std': 0.8, 'min': 25.0, '25%': 29.0, '50%': 30.0, '75%': 30.0, 'max': 33.0}
+Starting trophies identical to the focal player's: bots 52.0%, humans 2.7%
+Opponent deck level minus focal deck level (normalised levels): bots mean -0.24 (sd 1.12), humans mean -0.09 (sd 0.88)
+Bot share by previous opponent type: after a bot 69.9% [69.4-70.4] (20447/29244); after a human 26.1% [25.7-26.6] (9049/34638)
+
+## Claim 2: bot share vs the focal player's current streak (previous ladder results in their log)
+| streak before the battle | battles | bot share (raw) | band-standardised | reel |
+|---|---|---|---|---|
+| W7+ | 4160 | 41.5% [40.0-43.0] (1726/4160) | 19.8% | 35% |
+| W6 | 1002 | 30.4% [27.7-33.4] (305/1002) | 23.3% |  |
+| W5 | 1615 | 30.3% [28.1-32.6] (490/1615) | 25.5% |  |
+| W4 | 2708 | 33.8% [32.0-35.6] (915/2708) | 30.8% |  |
+| W3 | 4524 | 37.2% [35.8-38.6] (1682/4524) | 35.9% | 39% |
+| W2 | 7606 | 42.4% [41.3-43.5] (3223/7606) | 42.8% |  |
+| W1 | 13312 | 46.9% [46.1-47.7] (6243/13312) | 48.9% | 47% |
+| L1 | 13413 | 48.2% [47.4-49.1] (6470/13413) | 50.2% | 49% |
+| L2 | 4945 | 57.1% [55.7-58.5] (2825/4945) | 62.6% | 58% |
+| L3 | 1677 | 62.3% [59.9-64.5] (1044/1677) | 69.1% | 66% |
+| L4 | 675 | 68.4% [64.8-71.8] (462/675) | 73.9% | 68% |
+| L5 | 272 | 69.9% [64.2-75.0] (190/272) | 74.6% | 75% |
+| L6 | 122 | 75.4% [67.1-82.2] (92/122) | 79.0% |  |
+| L7+ | 167 | 83.2% [76.8-88.1] (139/167) | 85.4% |  |
+Logistic regression bot ~ streak(capped +-5) + band: odds ratios relative to L1 (previous battle a loss, streak of 1); negative = losses, positive = wins:
+  streak5_-2=1.73, streak5_-3=2.41, streak5_-4=3.26, streak5_-5=4.28, streak5_1=0.94, streak5_2=0.69, streak5_3=0.48, streak5_4=0.37, streak5_5=0.23
+  adding previous-opponent-was-bot: streak5_-2=1.57, streak5_-3=1.77, streak5_-4=2.10, streak5_-5=2.30, streak5_1=0.43, streak5_2=0.34, streak5_3=0.26, streak5_4=0.21, streak5_5=0.17, prev_bot_1.0=6.32
+Within-player: mean bot share after a loss 51.2% vs after a win 40.9% (players with both, n=2764); paired diff 10.3 pp [95% CI 9.5..11.1]
+Bot share after a loss vs after a win, by band:
+      0+: after L 94.1% [92.4-95.5] (868/922) | after W 85.7% [84.5-86.8] (2843/3318)
+   1000+: after L 73.4% [70.9-75.8] (934/1272) | after W 54.0% [52.3-55.7] (1807/3346)
+   2000+: after L 61.8% [59.2-64.4] (808/1307) | after W 41.3% [39.5-43.2] (1087/2630)
+   3000+: after L 75.3% [72.9-77.7] (941/1249) | after W 57.2% [55.1-59.2] (1332/2330)
+   4000+: after L 75.3% [72.8-77.6] (907/1205) | after W 53.9% [51.9-55.9] (1244/2307)
+   5000+: after L 70.9% [68.6-73.1] (1116/1574) | after W 50.6% [48.6-52.6] (1223/2417)
+   6000+: after L 64.0% [61.6-66.2] (1076/1682) | after W 45.3% [43.4-47.2] (1196/2641)
+   7000+: after L 36.4% [34.3-38.6] (699/1920) | after W 22.2% [20.6-23.9] (536/2417)
+   8000+: after L 39.7% [37.3-42.2] (609/1533) | after W 26.2% [24.4-28.1] (580/2212)
+   9000+: after L 38.8% [36.5-41.2] (642/1654) | after W 25.5% [23.8-27.3] (597/2339)
+  10000+: after L 39.5% [37.2-41.9] (640/1620) | after W 28.5% [26.6-30.4] (618/2169)
+  11000+: after L 43.1% [40.8-45.5] (737/1710) | after W 27.0% [25.3-28.9] (635/2349)
+  12000+: after L 38.0% [35.7-40.2] (676/1781) | after W 22.4% [20.7-24.2] (499/2226)
+  13000+: after L 30.9% [28.8-33.0] (569/1842) | after W 17.4% [15.9-19.0] (387/2226)
+
+## Claim 3: bot share vs card strength relative to trophies
+Card level normalised to the common scale: level + (16 - maxLevel). Deck strength = mean of the 8 cards.
+Reference = median deck strength of HUMAN players (focal decks + human-opponent decks) in the same 200-trophy bin.
+| deck strength vs trophy-peers | battles | bot share (raw) | band-standardised | reel |
+|---|---|---|---|---|
+| <=-1.75 (2+ behind) | 433 | 49.2% [44.5-53.9] (213/433) | 37.4% | 38% (1.5+ behind) |
+| -1.75..-1.25 (1.5 behind) | 1031 | 42.8% [39.8-45.8] (441/1031) | 38.6% | 38% (1.5+ behind) |
+| -1.25..-0.75 (1 behind) | 5680 | 41.3% [40.0-42.6] (2345/5680) | 39.6% | 42% |
+| typical (+-0.75) | 52221 | 45.4% [45.0-45.8] (23704/52221) | 46.1% | 45% |
+| +0.75..+1.25 (1 ahead) | 4748 | 49.8% [48.3-51.2] (2363/4748) | 48.8% | 51% |
+| +1.25..+1.75 (1.5 ahead) | 1333 | 51.9% [49.2-54.6] (692/1333) | 52.2% | 58% |
+| >=+1.75 (2+ ahead) | 1599 | 78.0% [75.9-79.9] (1247/1599) | 72.6% | 77% |
+Bot share by focal King Tower level minus the arena's RequiredKingLevel (KT from current profile):
+  KT gap -2: 31.3% [21.5-43.2] (21/67)
+  KT gap -1: 43.1% [37.2-49.2] (112/260)
+  KT gap +0: 46.9% [45.2-48.6] (1486/3169)
+  KT gap +1: 44.9% [44.2-45.6] (8426/18768)
+  KT gap +2: 38.9% [38.3-39.5] (9729/24985)
+  KT gap +3: 44.2% [43.4-45.1] (5806/13127)
+  KT gap +4: 81.3% [80.4-82.3] (5425/6669)
+Logit bot ~ delta bins + band, odds ratios relative to typical (-0.75..0.75]: dq_(-1.25, -0.75]=0.76, dq_(-99.0, -1.25]=0.73, dq_(0.75, 1.25]=1.00, dq_(1.25, 99.0]=2.12
+
+## Claim 4: under-upgraded players
+Under-upgraded players (mean deck strength >=1.25 levels below trophy-peers): 38 players, 742 battles
+  Their human opponents had a higher deck level: 95.3% [92.6-97.1] (347/364) (reel: 93%)
+  ... by >=1 level: 72.5% [67.7-76.9] (264/364)
+  Mean trophy change per battle: all 3.1, vs humans -3.1, vs bots 9.3 (reel: ~0 overall)
+  Win rate vs humans 40.7% [35.7-45.8] (148/364), vs bots 56.9% [51.8-61.8] (215/378); bot share 50.9% [47.4-54.5] (378/742)
+  Comparison, typical players (|delta|<0.5): human opponents stronger 40.5% [39.9-41.2] (9479/23392); mean trophy change 9.3; vs humans 2.4
+
+## Claim 5: reduced trophies for wins (K_FACTOR_GATED)
+Distribution of trophy gain on focal wins: 4:65, 5:218, 6:1, 14:1, 16:1, 20:1, 23:1, 24:1, 25:22, 26:1444, 27:2647, 28:2587, 29:3682, 30:23569, 31:3771, 32:3185, 33:1640, 34:41, 35:4
+Wins with gain <= 12: 0.7% [0.6-0.7] (284/42881)
+  On those wins the opponent's change: {'count': 275.0, 'mean': -27.7, 'std': 6.9, 'min': -33.0, '25%': -30.0, '50%': -30.0, '75%': -28.0, 'max': -1.0}
+  ... vs human opponents: {'count': 145.0, 'mean': -26.3, 'std': 8.7, 'min': -33.0, '25%': -31.0, '50%': -29.0, '75%': -27.0, 'max': -1.0}
+Restricting to wins within 24h of the profile fetch (KT level unlikely to have changed): n=12583
+  all wins: P(gain<=12 | KT below arena RequiredKingLevel) = 100.0% [98.4-100.0] (230/230) ; P(gain<=12 | KT >= required) = 0.1% [0.1-0.2] (54/42651)
+  wins <24h before fetch: P(gain<=12 | KT below arena RequiredKingLevel) = 100.0% [97.4-100.0] (142/142) ; P(gain<=12 | KT >= required) = 0.0% [0.0-0.1] (6/12441)
+  P(KT below required | gain<=12) = 81.0% [76.0-85.1] (230/284)
+  deck <=-1.25 behind peers: P(gain<=12) = 4.8% [3.4-6.7] (30/627)
+  deck typical: P(gain<=12) = 0.4% [0.3-0.5] (125/31948)
+  deck >= +1.25 ahead: P(gain<=12) = 1.9% [1.5-2.5] (50/2616)
+  Among KT >= required: deck <=-1.25 behind P(gated) 2.9% [1.9-4.6] (18/615) ; typical 0.1% [0.0-0.1] (18/31841)
+  Among KT below required: deck <=-1.25 behind P(gated) 100.0% [75.7-100.0] (12/12) ; typical-or-better 100.0% [98.0-100.0] (193/193)
+  Losses of KT-below-required players: trophy change {'count': 97.0, 'mean': -4.4, 'std': 0.5, 'min': -5.0, '25%': -5.0, '50%': -4.0, '75%': -4.0, 'max': -4.0}
+  Gated wins by KT gap: -2: 100.0% [92.9-100.0] (50/50), -1: 100.0% [97.9-100.0] (180/180), +0: 2.7% [2.1-3.5] (52/1930), +1: 0.0% [0.0-0.0] (1/11609), +2: 0.0% [0.0-0.0] (0/15400), +3: 0.0% [0.0-0.0] (1/13712)
+  Gated wins NOT explained by KT (KT >= required): 54; their f_change: {5.0: 46, 4.0: 7, 6.0: 1}; trophies {'count': 54.0, 'mean': 3705.0, 'std': 2091.0, 'min': 300.0, '25%': 2626.0, '50%': 2728.0, '75%': 5513.0, 'max': 13994.0}
+
+## Claim 6: card win rates vs bots and vs humans (focal player's deck; result = focal win)
+Baseline focal win rate: vs humans 53.9%, vs bots 75.7%
+Cards named in the reel:
+  Barbarians                   vs humans 48.5% [46.4-50.6] (1028/2120) | vs bots 79.0% [77.7-80.2] (3044/3854)
+  Barbarians (Evo)             vs humans 49.5% [46.9-52.2] (658/1328) | vs bots 79.9% [77.4-82.2] (844/1056)
+  Elixir Golem                 vs humans 42.0% [38.8-45.2] (384/915) | vs bots 63.9% [60.7-67.0] (563/881)
+  Royal Hogs                   vs humans 45.4% [42.7-48.2] (584/1285) | vs bots 70.4% [68.3-72.4] (1286/1827)
+  Royal Hogs (Evo)             vs humans 50.4% [46.5-54.3] (315/625) | vs bots 65.6% [61.7-69.3] (389/593)
+  Goblin Drill                 vs humans 46.6% [41.1-52.2] (144/309) | vs bots 47.4% [41.0-53.8] (109/230)
+  Goblin Drill (Evo)           vs humans 42.5% [32.3-53.4] (34/80) | vs bots 52.1% [40.8-63.1] (38/73)
+  Electro Dragon (Evo)         vs humans 54.1% [48.8-59.3] (185/342) | vs bots 74.0% [66.4-80.4] (111/150)
+  Electro Dragon               vs humans 65.5% [59.1-71.4] (150/229) | vs bots 60.4% [52.3-68.0] (87/144)
+  Zap (Evo)                    vs humans 61.2% [57.1-65.2] (333/544) | vs bots 76.2% [70.7-81.0] (202/265)
+  Zap                          vs humans 59.6% [58.2-61.0] (2849/4780) | vs bots 77.5% [75.8-79.1] (1936/2498)
+  Rascals                      vs humans 50.5% [43.9-57.0] (111/220) | vs bots 69.0% [60.6-76.3] (89/129)
+Lowest win rate vs humans (n>=150):
+  Clone                        vs humans 37.1% [32.6-41.7] (159/429) | vs bots 61.2% [56.4-65.9] (248/405)
+  Elixir Golem                 vs humans 42.0% [38.8-45.2] (384/915) | vs bots 63.9% [60.7-67.0] (563/881)
+  Battle Healer                vs humans 43.0% [35.6-50.8] (68/158) | vs bots 59.2% [51.6-66.3] (100/169)
+  Goblin Curse                 vs humans 43.5% [37.4-49.9] (104/239) | vs bots 60.6% [55.1-65.9] (191/315)
+  Berserker (Hero)             vs humans 44.2% [39.0-49.5] (148/335) | vs bots 71.7% [67.0-76.1] (269/375)
+  Inferno Dragon (Evo)         vs humans 44.6% [38.9-50.5] (124/278) | vs bots 70.0% [63.6-75.7] (154/220)
+  Skeleton Dragons             vs humans 45.1% [42.0-48.1] (465/1032) | vs bots 75.5% [73.5-77.5] (1354/1793)
+  Royal Hogs                   vs humans 45.4% [42.7-48.2] (584/1285) | vs bots 70.4% [68.3-72.4] (1286/1827)
+  Magic Archer (Hero)          vs humans 45.6% [40.9-50.4] (192/421) | vs bots 74.2% [69.3-78.5] (256/345)
+  X-Bow                        vs humans 45.7% [41.8-49.5] (294/644) | vs bots 65.1% [61.3-68.8] (400/614)
+Highest win rate vs humans (n>=150):
+  Fisherman                    vs humans 71.2% [63.6-77.7] (111/156) | vs bots 91.7% [78.2-97.1] (33/36)
+  Electro Dragon               vs humans 65.5% [59.1-71.4] (150/229) | vs bots 60.4% [52.3-68.0] (87/144)
+  Electro Giant (Evo)          vs humans 63.5% [57.7-69.0] (174/274) | vs bots 53.6% [44.4-62.7] (59/110)
+  P.E.K.K.A (Evo)              vs humans 63.3% [60.2-66.3] (598/945) | vs bots 80.3% [76.0-84.0] (305/380)
+  Barbarian King               vs humans 63.2% [59.6-66.7] (446/706) | vs bots 71.0% [66.7-75.0] (323/455)
+  Lava Hound                   vs humans 61.8% [54.4-68.8] (107/173) | vs bots 72.6% [61.4-81.5] (53/73)
+  Flying Machine               vs humans 61.8% [56.9-66.6] (235/380) | vs bots 72.7% [67.3-77.6] (208/286)
+  Knight (Evo)                 vs humans 61.7% [58.8-64.4] (703/1140) | vs bots 75.8% [72.4-79.0] (499/658)
+  Wall Breakers (Evo)          vs humans 61.6% [57.6-65.5] (358/581) | vs bots 75.2% [69.7-80.0] (200/266)
+  Lightning                    vs humans 61.4% [57.0-65.6] (299/487) | vs bots 77.6% [71.5-82.7] (163/210)
+Highest win rate vs bots (n>=150):
+  Archers                      vs humans 59.1% [57.4-60.8] (1900/3213) | vs bots 85.3% [84.4-86.2] (4814/5643)
+  Minions                      vs humans 56.6% [54.9-58.3] (1826/3224) | vs bots 84.6% [83.6-85.6] (4169/4926)
+  Knight                       vs humans 57.6% [56.2-59.0] (2736/4753) | vs bots 83.2% [82.3-84.0] (5782/6952)
+  Mini P.E.K.K.A               vs humans 53.8% [52.7-55.0] (4137/7684) | vs bots 82.5% [81.8-83.2] (9543/11570)
+  Musketeer                    vs humans 59.0% [57.2-60.8] (1626/2755) | vs bots 82.5% [81.4-83.4] (4615/5597)
+  Bomber                       vs humans 53.3% [51.0-55.6] (929/1743) | vs bots 81.7% [80.3-83.1] (2257/2761)
+  Bomber (Evo)                 vs humans 59.9% [54.7-64.9] (212/354) | vs bots 81.6% [75.9-86.2] (177/217)
+  Valkyrie                     vs humans 56.3% [55.1-57.5] (3622/6431) | vs bots 81.4% [80.4-82.3] (5511/6774)
+Correlation across cards (n>=150 both) of WR vs humans and WR vs bots: 0.38
+Evolution beats normal version (WR vs humans, both n>=50): 24 of 46
+   Archer Queen 52%(n=134) vs 54%(n=1312); Archers 57%(n=2499) vs 59%(n=3213); Baby Dragon 48%(n=878) vs 52%(n=3451); Barbarians 50%(n=1328) vs 48%(n=2120); Bats 56%(n=428) vs 54%(n=3917); Battle Ram 58%(n=791) vs 57%(n=1618); Bomber 60%(n=354) vs 53%(n=1743); Cannon 58%(n=1239) vs 58%(n=4415); Dart Goblin 54%(n=1138) vs 55%(n=3338); Electro Dragon 54%(n=342) vs 66%(n=229); Electro Giant 64%(n=274) vs 48%(n=440); Elite Barbarians 54%(n=1491) vs 51%(n=1185); Executioner 52%(n=589) vs 48%(n=1063); Firecracker 55%(n=2781) vs 54%(n=3438); Furnace 53%(n=394) vs 57%(n=646); Giant 61%(n=277) vs 54%(n=2100); Giant Snowball 52%(n=301) vs 55%(n=739); Goblin Barrel 54%(n=1663) vs 53%(n=8953); Goblin Cage 56%(n=265) vs 59%(n=677); Goblin Drill 42%(n=80) vs 47%(n=309); Goblin Giant 69%(n=116) vs 54%(n=153); Hunter 46%(n=172) vs 57%(n=347); Ice Spirit 46%(n=147) vs 57%(n=3812); Inferno Dragon 45%(n=278) vs 49%(n=1166); Knight 62%(n=1140) vs 58%(n=4753); Lumberjack 57%(n=474) vs 47%(n=893); Mega Knight 55%(n=4108) vs 53%(n=3380); Minion Horde 50%(n=519) vs 46%(n=1365); Mirror 47%(n=852) vs 49%(n=1284); Mortar 55%(n=312) vs 48%(n=356); Musketeer 54%(n=760) vs 59%(n=2755); P.E.K.K.A 63%(n=945) vs 54%(n=1602); Princess 55%(n=881) vs 52%(n=3601); Royal Ghost 53%(n=434) vs 55%(n=875); Royal Giant 61%(n=367) vs 58%(n=522); Royal Hogs 50%(n=625) vs 45%(n=1285); Royal Recruits 61%(n=274) vs 46%(n=459); Skeleton Army 51%(n=1594) vs 52%(n=8017); Skeleton Barrel 51%(n=713) vs 50%(n=1126); Skeletons 56%(n=1140) vs 57%(n=4623); Tesla 53%(n=1433) vs 55%(n=2854); Valkyrie 54%(n=3318) vs 56%(n=6431); Wall Breakers 62%(n=581) vs 52%(n=892); Witch 52%(n=6705) vs 53%(n=6587); Wizard 51%(n=2663) vs 55%(n=5645); Zap 61%(n=544) vs 60%(n=4780)
+Hero beats normal version (WR vs humans, both n>=50): 4 of 18
+   Balloon 55%(n=708) vs 54%(n=1438); Barbarian Barrel 41%(n=143) vs 57%(n=2129); Berserker 44%(n=335) vs 55%(n=374); Bowler 49%(n=411) vs 55%(n=469); Dark Prince 49%(n=644) vs 58%(n=1144); Electro Wizard 57%(n=1049) vs 55%(n=2906); Giant 51%(n=414) vs 54%(n=2100); Goblins 61%(n=102) vs 51%(n=981); Ice Golem 55%(n=249) vs 58%(n=608); Ice Wizard 56%(n=337) vs 54%(n=961); Knight 54%(n=3116) vs 58%(n=4753); Magic Archer 46%(n=421) vs 53%(n=665); Mega Minion 53%(n=177) vs 56%(n=709); Mini P.E.K.K.A 51%(n=3903) vs 54%(n=7684); Musketeer 55%(n=761) vs 59%(n=2755); Tombstone 47%(n=161) vs 59%(n=1155); Valkyrie 49%(n=2899) vs 56%(n=6431); Wizard 48%(n=2193) vs 55%(n=5645)

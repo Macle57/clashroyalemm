@@ -1,0 +1,177 @@
+# Streak vs expected matchup (main Trophy Road ladder)
+
+re-scoring checks vs matchup_model out-of-fold scores: card max|diff| 9.4e-08, arch 5.8e-16, rule 0.0e+00
+Scores (focal player's perspective unless noted): card = P(win) from the card+card-pair model's deck terms (levels, skill,
+bot status held equal), arch = same from the archetype model, card_int / arch_int = pure pairwise-interaction part (logit),
+opp_str = general strength of the opponent's deck (logit), rule = expert counter score (+ = opponent favoured),
+hard_counter = card P(win) < 40%, hard_fav = > 60%; arch_hc45 / arch_hf55 = archetype P(win) < 45% / > 55%.
+All model scores are cross-fitted: a battle is scored by the fold model that never saw its player's battles.
+
+Cells for the deck-blind comparison: opponent type x 100-trophy bin x 12-hour block: 9717 cells; battles with >=1 other opponent in the cell: 58739 of 67014 (median comparison set 18 decks)
+Excess = score vs the actual opponent's deck minus the mean score of the SAME player's deck against the other opponents
+(same type) met by the sample in that cell. Under deck-blind matchmaking E[excess | anything about the player] = 0. This
+removes the player's deck-vs-local-meta (reverse causality), trophy level, time of day and meta drift, and needs no
+player fixed effects, so the dynamic-panel (Nickell) bias of within-player regressions (last section) does not arise.
+
+human opponents: 27360 battles with a known streak and a comparison set; 2685 players
+  streak counts: L5+=133, L4=197, L3=589, L2=1945, L1=6246, W1=6375, W2=3941, W3=2554, W4=1608, W5+=3772
+
+bot opponents: 22840 battles with a known streak and a comparison set; 2378 players
+  streak counts: L5+=387, L4=420, L3=946, L2=2524, L1=5714, W1=5482, W2=2838, W3=1479, W4=805, W5+=2245
+
+====================================================================================================
+## HUMAN opponents: dose-response of the matchup on the player's preceding streak
+Raw means (actual opponent, no adjustment):
+| streak | n | card P(win) | arch P(win) | rule | P(card<40%) | P(card>60%) | opp_str |
+|---|---|---|---|---|---|---|---|
+| L5+ | 133 | 50.24 | 49.54 | -0.180 | 0.248 | 0.211 | +0.092 |
+| L4 | 197 | 49.59 | 49.92 | -0.152 | 0.249 | 0.213 | +0.114 |
+| L3 | 589 | 49.56 | 50.49 | -0.115 | 0.231 | 0.212 | +0.100 |
+| L2 | 1945 | 50.01 | 50.15 | -0.067 | 0.217 | 0.224 | +0.092 |
+| L1 | 6246 | 49.69 | 50.09 | -0.016 | 0.234 | 0.217 | +0.101 |
+| W1 | 6375 | 49.53 | 50.09 | -0.030 | 0.233 | 0.207 | +0.106 |
+| W2 | 3941 | 49.81 | 50.05 | -0.023 | 0.229 | 0.222 | +0.096 |
+| W3 | 2554 | 50.04 | 50.15 | -0.061 | 0.226 | 0.226 | +0.092 |
+| W4 | 1608 | 50.59 | 50.24 | -0.030 | 0.212 | 0.237 | +0.085 |
+| W5+ | 3772 | 51.42 | 50.18 | -0.007 | 0.188 | 0.253 | +0.070 |
+
+Excess over the deck-blind expectation, mean by streak (cluster-robust SE by player):
+| score | L5+ | L4 | L3 | L2 | L1 | W1 | W2 | W3 | W4 | W5+ | slope/step (SE) | W5+ minus L5+ [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| card | +0.538 (0.778) | -0.252 (0.700) | +0.319 (0.405) | +0.609 (0.220) | -0.085 (0.128) | -0.191 (0.127) | +0.093 (0.159) | +0.102 (0.191) | +0.336 (0.246) | -0.251 (0.162) | -0.0313 (0.0257) | -0.789 [-2.346, +0.768] |
+| card_int | +0.010 (0.014) | -0.005 (0.014) | +0.004 (0.007) | +0.009 (0.004) | -0.001 (0.002) | -0.001 (0.002) | +0.003 (0.003) | +0.003 (0.004) | +0.011 (0.005) | -0.006 (0.003) | -0.0005 (0.0005) | -0.016 [-0.044, +0.011] |
+| arch | -0.043 (0.408) | +0.035 (0.319) | +0.349 (0.187) | +0.210 (0.104) | -0.004 (0.058) | -0.048 (0.059) | -0.028 (0.069) | +0.094 (0.091) | +0.117 (0.107) | -0.029 (0.075) | -0.0108 (0.0118) | +0.015 [-0.795, +0.825] |
+| arch_int | -0.001 (0.003) | -0.000 (0.002) | +0.001 (0.001) | +0.001 (0.001) | +0.001 (0.000) | -0.000 (0.000) | +0.001 (0.001) | -0.000 (0.001) | -0.000 (0.001) | +0.001 (0.001) | -0.0001 (0.0001) | +0.001 [-0.005, +0.007] |
+| opp_str | -0.010 (0.024) | +0.006 (0.020) | -0.010 (0.012) | -0.016 (0.007) | +0.002 (0.004) | +0.007 (0.004) | -0.001 (0.005) | -0.001 (0.006) | -0.003 (0.007) | +0.005 (0.005) | +0.0009 (0.0008) | +0.016 [-0.033, +0.064] |
+| rule | -0.119 (0.083) | -0.140 (0.087) | -0.056 (0.050) | -0.046 (0.027) | +0.008 (0.015) | +0.004 (0.015) | +0.014 (0.019) | -0.008 (0.023) | +0.007 (0.030) | +0.014 (0.019) | +0.0053 (0.0031) | +0.133 [-0.034, +0.300] |
+| hard_counter | +0.002 (0.030) | +0.015 (0.026) | -0.019 (0.016) | -0.029 (0.008) | +0.002 (0.005) | -0.003 (0.005) | -0.009 (0.006) | -0.006 (0.008) | -0.009 (0.009) | +0.005 (0.006) | +0.0012 (0.0010) | +0.004 [-0.057, +0.064] |
+| hard_fav | -0.014 (0.031) | -0.008 (0.028) | +0.007 (0.015) | +0.012 (0.009) | -0.002 (0.005) | -0.014 (0.005) | +0.002 (0.006) | -0.001 (0.007) | +0.004 (0.010) | -0.006 (0.007) | -0.0006 (0.0010) | +0.007 [-0.055, +0.070] |
+| arch_hc45 | -0.003 (0.034) | +0.010 (0.027) | -0.012 (0.015) | -0.015 (0.009) | +0.003 (0.005) | -0.000 (0.005) | -0.001 (0.006) | -0.003 (0.007) | -0.009 (0.009) | +0.006 (0.006) | +0.0007 (0.0010) | +0.009 [-0.058, +0.076] |
+| arch_hf55 | +0.023 (0.033) | +0.024 (0.025) | +0.018 (0.015) | +0.021 (0.008) | +0.001 (0.005) | -0.004 (0.005) | -0.002 (0.006) | +0.001 (0.007) | +0.009 (0.009) | -0.005 (0.006) | -0.0018 (0.0010) | -0.027 [-0.093, +0.038] |
+| arch_rarity | +0.079 (0.062) | +0.017 (0.050) | +0.037 (0.030) | +0.032 (0.016) | -0.008 (0.009) | -0.007 (0.009) | -0.003 (0.011) | +0.021 (0.015) | +0.011 (0.019) | -0.003 (0.013) | -0.0011 (0.0019) | -0.082 [-0.205, +0.041] |
+| card_rarity | +0.031 (0.031) | +0.047 (0.025) | +0.010 (0.014) | +0.024 (0.008) | -0.007 (0.004) | -0.004 (0.004) | -0.004 (0.006) | -0.002 (0.007) | -0.005 (0.008) | +0.009 (0.006) | -0.0004 (0.0010) | -0.021 [-0.083, +0.041] |
+| opp_tr_gap | +2.614 (2.050) | -1.259 (1.752) | -1.112 (1.051) | -0.854 (0.572) | -0.102 (0.333) | -0.153 (0.320) | -0.335 (0.415) | +0.298 (0.507) | +0.927 (0.627) | -0.040 (0.429) | +0.0860 (0.0677) | -2.654 [-6.742, +1.435] |
+| opp_wr | +0.000 (0.008) | -0.017 (0.007) | -0.005 (0.004) | -0.011 (0.002) | +0.002 (0.001) | +0.000 (0.001) | -0.002 (0.002) | -0.001 (0.002) | +0.000 (0.003) | +0.003 (0.002) | +0.0007 (0.0003) | +0.003 [-0.014, +0.020] |
+
+====================================================================================================
+## BOT opponents: dose-response of the matchup on the player's preceding streak
+Raw means (actual opponent, no adjustment):
+| streak | n | card P(win) | arch P(win) | rule | P(card<40%) | P(card>60%) | opp_str |
+|---|---|---|---|---|---|---|---|
+| L5+ | 387 | 49.52 | 49.68 | -0.044 | 0.243 | 0.225 | +0.013 |
+| L4 | 420 | 48.67 | 49.23 | -0.071 | 0.226 | 0.183 | +0.027 |
+| L3 | 946 | 48.76 | 49.33 | +0.013 | 0.271 | 0.204 | +0.034 |
+| L2 | 2524 | 49.09 | 49.60 | -0.061 | 0.267 | 0.225 | +0.029 |
+| L1 | 5714 | 49.10 | 49.83 | -0.019 | 0.251 | 0.210 | +0.018 |
+| W1 | 5482 | 49.06 | 49.86 | +0.025 | 0.258 | 0.208 | +0.015 |
+| W2 | 2838 | 49.37 | 49.96 | +0.048 | 0.249 | 0.218 | +0.009 |
+| W3 | 1479 | 48.77 | 49.89 | -0.005 | 0.259 | 0.203 | +0.025 |
+| W4 | 805 | 49.70 | 49.85 | +0.118 | 0.236 | 0.217 | -0.003 |
+| W5+ | 2245 | 51.18 | 50.02 | +0.270 | 0.161 | 0.222 | -0.018 |
+
+Excess over the deck-blind expectation, mean by streak (cluster-robust SE by player):
+| score | L5+ | L4 | L3 | L2 | L1 | W1 | W2 | W3 | W4 | W5+ | slope/step (SE) | W5+ minus L5+ [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| card | +0.450 (0.489) | -0.196 (0.510) | -0.490 (0.361) | -0.022 (0.217) | -0.002 (0.136) | +0.057 (0.140) | +0.234 (0.196) | -0.642 (0.278) | +0.246 (0.349) | -0.090 (0.215) | -0.0017 (0.0294) | -0.540 [-1.588, +0.507] |
+| card_int | +0.002 (0.008) | -0.005 (0.008) | -0.007 (0.006) | +0.003 (0.004) | -0.000 (0.002) | +0.001 (0.002) | +0.005 (0.003) | -0.008 (0.005) | +0.003 (0.006) | -0.000 (0.004) | +0.0001 (0.0005) | -0.002 [-0.020, +0.016] |
+| arch | +0.466 (0.242) | -0.152 (0.228) | -0.050 (0.152) | -0.177 (0.090) | +0.025 (0.061) | +0.097 (0.062) | +0.039 (0.080) | -0.118 (0.114) | -0.051 (0.138) | -0.076 (0.070) | -0.0042 (0.0117) | -0.542 [-1.036, -0.047] |
+| arch_int | +0.000 (0.001) | +0.001 (0.001) | -0.000 (0.001) | -0.000 (0.001) | +0.000 (0.000) | -0.001 (0.000) | -0.000 (0.001) | -0.000 (0.001) | -0.000 (0.001) | +0.000 (0.001) | -0.0000 (0.0001) | +0.000 [-0.003, +0.003] |
+| opp_str | -0.017 (0.015) | +0.005 (0.016) | +0.013 (0.011) | +0.004 (0.007) | +0.000 (0.004) | -0.002 (0.004) | -0.005 (0.006) | +0.019 (0.008) | -0.007 (0.010) | +0.004 (0.006) | +0.0002 (0.0009) | +0.021 [-0.010, +0.052] |
+| rule | -0.063 (0.068) | -0.037 (0.059) | +0.030 (0.041) | -0.041 (0.026) | +0.004 (0.016) | +0.045 (0.017) | +0.034 (0.022) | -0.033 (0.031) | +0.053 (0.042) | +0.006 (0.022) | +0.0050 (0.0033) | +0.069 [-0.070, +0.209] |
+| hard_counter | -0.004 (0.021) | -0.035 (0.019) | +0.018 (0.013) | +0.009 (0.008) | -0.004 (0.005) | +0.002 (0.005) | +0.000 (0.008) | +0.013 (0.010) | -0.007 (0.013) | +0.007 (0.007) | +0.0007 (0.0011) | +0.011 [-0.031, +0.054] |
+| hard_fav | +0.015 (0.020) | -0.026 (0.019) | -0.011 (0.013) | +0.012 (0.008) | +0.001 (0.005) | -0.001 (0.005) | +0.006 (0.007) | -0.014 (0.010) | +0.008 (0.013) | +0.005 (0.009) | +0.0000 (0.0011) | -0.011 [-0.053, +0.032] |
+| arch_hc45 | -0.015 (0.021) | +0.013 (0.019) | -0.002 (0.012) | +0.009 (0.007) | -0.006 (0.005) | -0.008 (0.005) | +0.000 (0.007) | +0.014 (0.009) | -0.008 (0.012) | +0.002 (0.006) | +0.0004 (0.0010) | +0.017 [-0.025, +0.059] |
+| arch_hf55 | +0.036 (0.018) | +0.001 (0.017) | -0.004 (0.011) | -0.000 (0.007) | -0.004 (0.005) | +0.008 (0.004) | +0.006 (0.006) | +0.002 (0.009) | -0.006 (0.011) | -0.004 (0.005) | -0.0002 (0.0009) | -0.040 [-0.077, -0.003] |
+| arch_rarity | -0.018 (0.035) | +0.026 (0.032) | +0.021 (0.021) | +0.003 (0.013) | -0.007 (0.009) | -0.008 (0.009) | +0.002 (0.013) | -0.011 (0.019) | +0.039 (0.026) | -0.007 (0.014) | -0.0004 (0.0019) | +0.010 [-0.063, +0.084] |
+| card_rarity | -0.004 (0.016) | -0.002 (0.015) | +0.006 (0.010) | +0.005 (0.007) | +0.003 (0.004) | +0.000 (0.004) | -0.007 (0.006) | +0.011 (0.008) | +0.003 (0.010) | -0.006 (0.005) | -0.0008 (0.0008) | -0.002 [-0.035, +0.030] |
+| opp_tr_gap | -1.231 (0.443) | -0.256 (0.362) | -0.493 (0.237) | -0.275 (0.145) | +0.309 (0.116) | +0.042 (0.099) | -0.898 (0.118) | -0.085 (0.184) | +0.437 (0.208) | +0.591 (0.169) | +0.0531 (0.0211) | +1.822 [+0.894, +2.750] |
+
+2000 permutations (opponent decks shuffled within opponent type x 100-trophy bin x 12-h cells, never giving a player his own other opponents) in 796s; residual same-player assignments 0.0558%
+
+## Permutation test on the excess scores
+Counter-matchmaking on win streaks / easy matchups on losing streaks predicts: slope < 0 and W5+-L5+ < 0 for card, card_int,
+arch, arch_int, hard_fav, arch_hf55; > 0 for rule, opp_str, hard_counter, arch_hc45.
+Last three columns: mean excess over all battles of that type (any deck-aware pairing at all, regardless of streak).
+| opp | score | observed slope | null 95% band | p | observed W5+-L5+ | null 95% band | p | mean excess | null 95% band | p |
+|---|---|---|---|---|---|---|---|---|---|---|
+| human | card | -0.0313 | [-0.0458, +0.0501] | 0.189 | -0.789 | [-1.694, +1.634] | 0.355 | +0.0115 | [-0.0633, +0.0663] | 0.749 |
+| human | card_int | -0.0005 | [-0.0009, +0.0010] | 0.297 | -0.016 | [-0.031, +0.031] | 0.304 | +0.0007 | [-0.0017, +0.0017] | 0.406 |
+| human | arch | -0.0108 | [-0.0215, +0.0208] | 0.311 | +0.015 | [-0.755, +0.786] | 0.988 | +0.0108 | [-0.0282, +0.0255] | 0.410 |
+| human | arch_int | -0.0001 | [-0.0002, +0.0002] | 0.378 | +0.001 | [-0.005, +0.006] | 0.675 | +0.0002 | [-0.0004, +0.0004] | 0.261 |
+| human | opp_str | +0.0009 | [-0.0015, +0.0014] | 0.196 | +0.016 | [-0.052, +0.051] | 0.523 | +0.0004 | [-0.0017, +0.0017] | 0.639 |
+| human | rule | +0.0053 | [-0.0057, +0.0059] | 0.080 | +0.133 | [-0.193, +0.206] | 0.176 | +0.0025 | [-0.0108, +0.0106] | 0.636 |
+| human | hard_counter | +0.0012 | [-0.0018, +0.0017] | 0.200 | +0.004 | [-0.066, +0.064] | 0.885 | -0.0042 | [-0.0035, +0.0035] | 0.019 |
+| human | hard_fav | -0.0006 | [-0.0018, +0.0019] | 0.544 | +0.007 | [-0.063, +0.060] | 0.826 | -0.0023 | [-0.0034, +0.0035] | 0.194 |
+| human | arch_hc45 | +0.0007 | [-0.0017, +0.0018] | 0.410 | +0.009 | [-0.069, +0.071] | 0.792 | -0.0003 | [-0.0033, +0.0035] | 0.817 |
+| human | arch_hf55 | -0.0018 | [-0.0017, +0.0017] | 0.047 | -0.027 | [-0.062, +0.059] | 0.379 | +0.0002 | [-0.0033, +0.0034] | 0.910 |
+| bot | card | -0.0017 | [-0.0468, +0.0528] | 0.912 | -0.540 | [-0.990, +1.039] | 0.286 | -0.0190 | [-0.0739, +0.0721] | 0.627 |
+| bot | card_int | +0.0001 | [-0.0009, +0.0009] | 0.901 | -0.002 | [-0.018, +0.017] | 0.821 | -0.0000 | [-0.0017, +0.0016] | 0.961 |
+| bot | arch | -0.0042 | [-0.0206, +0.0201] | 0.703 | -0.542 | [-0.472, +0.450] | 0.024 | -0.0042 | [-0.0294, +0.0284] | 0.777 |
+| bot | arch_int | -0.0000 | [-0.0002, +0.0002] | 0.743 | +0.000 | [-0.003, +0.003] | 0.982 | -0.0002 | [-0.0003, +0.0003] | 0.266 |
+| bot | opp_str | +0.0002 | [-0.0016, +0.0014] | 0.794 | +0.021 | [-0.032, +0.031] | 0.174 | +0.0009 | [-0.0020, +0.0020] | 0.399 |
+| bot | rule | +0.0050 | [-0.0060, +0.0062] | 0.097 | +0.069 | [-0.117, +0.134] | 0.277 | +0.0107 | [-0.0118, +0.0114] | 0.071 |
+| bot | hard_counter | +0.0007 | [-0.0020, +0.0019] | 0.421 | +0.011 | [-0.040, +0.039] | 0.576 | +0.0008 | [-0.0036, +0.0038] | 0.696 |
+| bot | hard_fav | +0.0000 | [-0.0021, +0.0021] | 0.996 | -0.011 | [-0.042, +0.041] | 0.608 | +0.0007 | [-0.0037, +0.0036] | 0.727 |
+| bot | arch_hc45 | +0.0004 | [-0.0016, +0.0017] | 0.687 | +0.017 | [-0.039, +0.039] | 0.399 | -0.0002 | [-0.0033, +0.0032] | 0.894 |
+| bot | arch_hf55 | -0.0002 | [-0.0015, +0.0015] | 0.756 | -0.040 | [-0.033, +0.033] | 0.019 | +0.0011 | [-0.0032, +0.0033] | 0.518 |
+
+## Power / minimum detectable effect (permutation-null SDs; MDE = 2.8 SD for 80% power at two-sided alpha .05)
+  human card         slope MDE 0.0686 per step (0.686 over the 10-step range); W5+-L5+ MDE 2.386  [pp of expected win prob]
+  human arch         slope MDE 0.0309 per step (0.309 over the 10-step range); W5+-L5+ MDE 1.133  [pp of expected win prob]
+  human rule         slope MDE 0.0084 per step (0.084 over the 10-step range); W5+-L5+ MDE 0.281  [counter-score units (+ = opp favoured)]
+  human hard_counter slope MDE 0.0026 per step (0.026 over the 10-step range); W5+-L5+ MDE 0.093  [probability]
+  bot   card         slope MDE 0.0722 per step (0.722 over the 10-step range); W5+-L5+ MDE 1.457  [pp of expected win prob]
+  bot   arch         slope MDE 0.0297 per step (0.297 over the 10-step range); W5+-L5+ MDE 0.660  [pp of expected win prob]
+  bot   rule         slope MDE 0.0087 per step (0.087 over the 10-step range); W5+-L5+ MDE 0.176  [counter-score units (+ = opp favoured)]
+  bot   hard_counter slope MDE 0.0027 per step (0.027 over the 10-step range); W5+-L5+ MDE 0.056  [probability]
+Injection simulation (card score). Start from a deck-blind world (a permutation); on W3+ streaks, with probability q, the
+matchmaker instead gives whichever of two same-cell candidate decks is worse for the player; on L3+ the better one.
+Power = share of the simulated worlds whose excess slope falls outside the central 95% of the deck-blind null.
+  q=0.05  human: W5+-L5+ -0.54 pp, power 0.39 | bot: W5+-L5+ -0.50 pp, power 0.50
+  q=0.10  human: W5+-L5+ -1.06 pp, power 0.96 | bot: W5+-L5+ -1.00 pp, power 0.97
+  q=0.20  human: W5+-L5+ -2.09 pp, power 1.00 | bot: W5+-L5+ -2.01 pp, power 1.00
+  q=0.35  human: W5+-L5+ -3.63 pp, power 1.00 | bot: W5+-L5+ -3.52 pp, power 1.00
+  q=0.50  human: W5+-L5+ -5.16 pp, power 1.00 | bot: W5+-L5+ -5.06 pp, power 1.00
+  q=1.00  human: W5+-L5+ -10.37 pp, power 1.00 | bot: W5+-L5+ -10.11 pp, power 1.00
+
+====================================================================================================
+## Bot decks vs the human decks met in the same 100-trophy bin x 12-h block ('designed to lose'?)
+  card         bot deck minus same-cell human decks: +1.9449 (SE 0.0858), n=25807   [human control, leave-self-out: +0.0115]  [pp of expected win prob]
+  card_int     bot deck minus same-cell human decks: +0.0359 (SE 0.0018), n=25807   [human control, leave-self-out: +0.0007]  [logit]
+  arch         bot deck minus same-cell human decks: +0.3518 (SE 0.0324), n=25807   [human control, leave-self-out: +0.0108]  [pp of expected win prob]
+  arch_int     bot deck minus same-cell human decks: -0.0004 (SE 0.0003), n=25807   [human control, leave-self-out: +0.0002]  [logit]
+  opp_str      bot deck minus same-cell human decks: -0.0466 (SE 0.0025), n=25807   [human control, leave-self-out: +0.0004]  [logit (+ = stronger opp deck)]
+  rule         bot deck minus same-cell human decks: -0.0162 (SE 0.0109), n=25807   [human control, leave-self-out: +0.0025]  [counter-score units (+ = opp favoured)]
+  hard_counter bot deck minus same-cell human decks: -0.0472 (SE 0.0035), n=25807   [human control, leave-self-out: -0.0042]  [probability]
+  hard_fav     bot deck minus same-cell human decks: +0.0497 (SE 0.0030), n=25807   [human control, leave-self-out: -0.0023]  [probability]
+Bots, card excess over same-cell human decks by streak: L5+ +1.561 (0.528), L4 +1.848 (0.502), L3 +1.703 (0.358), L2 +1.757 (0.226), L1 +1.993 (0.151), W1 +2.092 (0.154), W2 +2.298 (0.205), W3 +1.438 (0.285), W4 +1.929 (0.381), W5+ +1.936 (0.239)
+    slope +0.0199 (SE 0.0312); W5+-L5+ +0.375 [-0.750, +1.499] [pp of expected win prob]
+Bots, card_int excess over same-cell human decks by streak: L5+ +0.008 (0.009), L4 +0.023 (0.009), L3 +0.027 (0.006), L2 +0.033 (0.004), L1 +0.036 (0.003), W1 +0.038 (0.003), W2 +0.043 (0.004), W3 +0.034 (0.005), W4 +0.041 (0.007), W5+ +0.047 (0.005)
+    slope +0.0022 (SE 0.0006); W5+-L5+ +0.039 [+0.018, +0.059] [logit]
+Bots, opp_str excess over same-cell human decks by streak: L5+ -0.057 (0.017), L4 -0.054 (0.015), L3 -0.046 (0.011), L2 -0.042 (0.007), L1 -0.049 (0.004), W1 -0.052 (0.005), W2 -0.054 (0.006), W3 -0.027 (0.008), W4 -0.040 (0.011), W5+ -0.034 (0.006)
+    slope +0.0014 (SE 0.0009); W5+-L5+ +0.023 [-0.011, +0.058] [logit (+ = stronger opp deck)]
+
+====================================================================================================
+## Within player x deck fixed-effects regression (the 'obvious' design) and its dynamic-panel bias
+Streaks recomputed from the outcomes in this table, so observed and simulated statistics use the same definition.
+(agreement of recomputed vs original streaks where both defined: 0.965)
+  human card         FE slope per streak step (player x deck, 100-trophy, day, hour FE; cluster SE): -0.0831 (SE 0.0297, z=-2.80)
+  human card_int     FE slope per streak step (player x deck, 100-trophy, day, hour FE; cluster SE): -0.0014 (SE 0.0006, z=-2.52)
+  human rule         FE slope per streak step (player x deck, 100-trophy, day, hour FE; cluster SE): +0.0065 (SE 0.0036, z=1.84)
+  human hard_counter FE slope per streak step (player x deck, 100-trophy, day, hour FE; cluster SE): +0.0030 (SE 0.0011, z=2.73)
+  bot   card         FE slope per streak step (player x deck, 100-trophy, day, hour FE; cluster SE): +0.0330 (SE 0.0358, z=0.92)
+  bot   card_int     FE slope per streak step (player x deck, 100-trophy, day, hour FE; cluster SE): +0.0009 (SE 0.0006, z=1.39)
+  bot   rule         FE slope per streak step (player x deck, 100-trophy, day, hour FE; cluster SE): +0.0011 (SE 0.0042, z=0.26)
+  bot   hard_counter FE slope per streak step (player x deck, 100-trophy, day, hour FE; cluster SE): +0.0003 (SE 0.0014, z=0.22)
+Outcome model used to simulate results: logit P(win) = a + b1*(cross-fitted level/bot/band logit) + b2*(card deck logit)
+  human: a=0.004 b1=1.003 b2=0.952
+  bot: a=-0.016 b1=1.037 b2=0.473
+500 simulations in 330s. Card score (pp), within player x deck FE:
+  'deck-blind sim' = opponent decks shuffled within cells AND outcomes simulated from the outcome model;
+  'actual-deck sim' = actual opponent decks, outcomes simulated (no matchmaking of any kind can act on simulated streaks).
+  human slope: observed -0.1042 | deck-blind sim mean -0.0511 [-0.0983, -0.0043], p 0.030 | actual-deck sim mean -0.0726 [-0.1139, -0.0316], p 0.174
+  human W5+-L5+: observed -1.566 | deck-blind sim mean -0.668 [-1.780, +0.448], p 0.138 | actual-deck sim mean -0.740 [-1.767, +0.268], p 0.128
+  bot   slope: observed +0.0437 | deck-blind sim mean +0.0047 [-0.0608, +0.0643], p 0.234 | actual-deck sim mean +0.0285 [-0.0157, +0.0753], p 0.513
+  bot   W5+-L5+: observed +0.065 | deck-blind sim mean +0.214 [-1.265, +1.636], p 0.846 | actual-deck sim mean +0.379 [-0.827, +1.493], p 0.637
+
+Total runtime 1191s

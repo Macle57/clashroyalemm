@@ -1,0 +1,26 @@
+# Supplementary checks
+
+Joint logistic model bot ~ streak + deck-strength bin + band + previous-opponent-bot (n=56198). Odds ratios:
+  streak (ref L1): -2=1.60, -3=1.82, -4=2.24, -5=2.46, 1=0.43, 2=0.34, 3=0.25, 4=0.20, 5=0.15
+  deck strength (ref typical -0.75..0.75): (-1.25, -0.75]=0.66, (-99.0, -1.25]=0.53, (0.75, 1.25]=1.23, (1.25, 1.75]=1.58, (1.75, 99.0]=3.48
+  previous opponent bot: 6.15
+
+Share of battles where the focal player came off a loss, by deck-strength bin:
+  (-0.75, 0.75]    after-loss 37.6%, median trophies 7188, n=44097
+  (-1.25, -0.75]   after-loss 43.9%, median trophies 6808, n=4883
+  (-99.0, -1.25]   after-loss 53.2%, median trophies 5752, n=1251
+  (0.75, 1.25]     after-loss 28.9%, median trophies 6238, n=3714
+  (1.25, 1.75]     after-loss 26.9%, median trophies 6607, n=1010
+  (1.75, 99.0]     after-loss 42.9%, median trophies 5030, n=1243
+
+Gated wins (<=12 trophies) among wins <24h before the profile fetch:
+  KT below arena requirement: 100.0% [97.4-100.0] (142/142)
+  KT ok, deck <=-1.25 behind peers: 0.0% [0.0-1.5] (0/254)
+  KT ok, deck typical: 0.0% [0.0-0.1] (4/9365)
+  KT ok, any deck: 0.0% [0.0-0.1] (6/12441)
+Older gated wins with current KT >= requirement: 54; of these with KT gap exactly 0 (KT likely raised since): 52
+Trophy changes for gated players' losses vs their opponents' gains:
+  gated player loses {-4.0: 56, -5.0: 41}; opponent gains {'count': 97.0, 'mean': 28.5, 'std': 4.6, 'min': 4.0, '25%': 28.0, '50%': 29.0, '75%': 30.0, 'max': 33.0}
+
+Bot share by UTC hour (band-standardised):
+  00:46% 01:45% 02:46% 03:44% 04:48% 05:49% 06:47% 07:50% 08:45% 09:50% 10:46% 11:45% 12:46% 13:47% 14:44% 15:45% 16:46% 17:46% 18:44% 19:46% 20:45% 21:47% 22:47% 23:47%

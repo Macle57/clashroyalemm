@@ -1,0 +1,58 @@
+Archetype rules (first match wins; s = set of the 8 card names, e = average elixir):
+ 1. Lava/Balloon      : Lava Hound in deck
+ 2. Golem             : Golem
+ 3. Elixir Golem      : Elixir Golem
+ 4. X-Bow             : X-Bow
+ 5. Mortar            : Mortar
+ 6. Splashyard        : Graveyard + (Poison or Tornado) + a splash troop (Bowler, Baby Dragon, Ice Wizard, Executioner, Valkyrie, Dark Prince, Wizard)
+ 7. Graveyard         : Graveyard (otherwise)
+ 8. Royal Giant       : Royal Giant
+ 9. Electro Giant     : Electro Giant
+10. Giant Beatdown    : Giant, Goblin Giant or Rune Giant (Giant+Balloon lands here)
+11. Lava/Balloon      : Balloon (no tank above)
+12. Royal Hogs        : Royal Hogs
+13. Goblin Drill      : Goblin Drill
+14. Ram Rider         : Ram Rider
+15. Hybrid            : Hog Rider + any of (Goblin Barrel, Miner, Mega Knight, Battle Ram, P.E.K.K.A)
+16. Hog Cycle         : Hog Rider and e <= 3.4
+17. Hog Midrange      : Hog Rider and e > 3.4
+18. Pekka Bridge Spam : P.E.K.K.A + >=1 bridge card (Battle Ram, Bandit, Royal Ghost, Dark Prince, Prince, Magic Archer, Electro Wizard, Lumberjack, Ram Rider, Boss Bandit)
+19. Mega Knight       : Mega Knight (no win condition above; MK+Goblin Barrel lands here)
+20. Log Bait          : Goblin Barrel + >=1 bait card (Princess, Goblin Gang, Dart Goblin, Skeleton Barrel, Rascals, Spear Goblins, Goblin Hut, Skeleton Army, Minion Horde, Bats, Goblins, Fire Spirit, Wall Breakers)
+21. Miner Control     : Miner
+22. Bridge Spam       : Battle Ram, or >=2 bridge cards
+23. Pekka             : P.E.K.K.A (no bridge support)
+24. Sparky            : Sparky
+25. Three Musketeers  : Three Musketeers
+26. Hybrid            : any of Goblin Barrel, Wall Breakers, Skeleton Barrel, Goblinstein, Goblin Machine, Elixir Collector
+27. Undefined         : nothing above (troop piles with no building-targeting / chip win condition)
+Rare archetypes (<300 decks in the data) are merged into "Other" before fitting.
+
+Expert counter lists (opponent cards that counter each archetype's win condition):
+  Lava/Balloon      : Archer Queen, Archers, Baby Dragon, Bats, Dart Goblin, Electro Dragon, Electro Wizard, Executioner, Firecracker, Hunter, Inferno Dragon, Inferno Tower, Magic Archer, Mega Minion, Minion Horde, Minions, Musketeer, Phoenix, Tesla, Witch, Wizard
+  Golem             : Bomb Tower, Cannon, Goblin Cage, Hunter, Inferno Dragon, Inferno Tower, Mighty Miner, Mini P.E.K.K.A, P.E.K.K.A, Tesla, Tombstone
+  Elixir Golem      : Bomb Tower, Cannon, Goblin Cage, Hunter, Inferno Dragon, Inferno Tower, Mighty Miner, Mini P.E.K.K.A, P.E.K.K.A, Tesla, Tombstone
+  Giant Beatdown    : Bomb Tower, Cannon, Goblin Cage, Hunter, Inferno Dragon, Inferno Tower, Mighty Miner, Mini P.E.K.K.A, P.E.K.K.A, Tesla, Tombstone
+  Electro Giant     : Bomb Tower, Cannon, Goblin Cage, Hunter, Inferno Dragon, Inferno Tower, Mighty Miner, Mini P.E.K.K.A, P.E.K.K.A, Tesla, Tombstone
+  Royal Giant       : Bomb Tower, Cannon, Goblin Cage, Hunter, Inferno Dragon, Inferno Tower, Mighty Miner, Mini P.E.K.K.A, P.E.K.K.A, Tesla, Tombstone
+  X-Bow             : Earthquake, Electro Giant, Elixir Golem, Giant, Goblin Giant, Golem, Lava Hound, Lightning, Miner, Rocket, Royal Giant, Rune Giant
+  Mortar            : Earthquake, Electro Giant, Elixir Golem, Giant, Goblin Giant, Golem, Lava Hound, Lightning, Miner, Rocket, Royal Giant, Rune Giant
+  Graveyard         : Arrows, Baby Dragon, Bomber, Bowler, Dark Prince, Executioner, Ice Wizard, Mega Knight, Poison, Tornado, Valkyrie, Wizard
+  Splashyard        : Arrows, Baby Dragon, Bomber, Bowler, Dark Prince, Executioner, Ice Wizard, Mega Knight, Poison, Tornado, Valkyrie, Wizard
+  Log Bait          : Arrows, Barbarian Barrel, Earthquake, Giant Snowball, Goblin Curse, Poison, Royal Delivery, The Log, Tornado, Vines, Void, Zap
+  Hybrid            : Arrows, Barbarian Barrel, Bomb Tower, Cannon, Earthquake, Giant Snowball, Goblin Cage, Goblin Curse, Inferno Tower, Poison, Royal Delivery, Tesla, The Log, Tombstone, Tornado, Vines, Void, Zap
+  Hog Cycle         : Bomb Tower, Cannon, Fisherman, Goblin Cage, Hunter, Inferno Tower, Mighty Miner, Mini P.E.K.K.A, P.E.K.K.A, Tesla, Tombstone, Tornado
+  Hog Midrange      : Bomb Tower, Cannon, Fisherman, Goblin Cage, Hunter, Inferno Tower, Mighty Miner, Mini P.E.K.K.A, P.E.K.K.A, Tesla, Tombstone, Tornado
+  Ram Rider         : Barbarians, Bomb Tower, Cannon, Goblin Cage, Goblin Gang, Goblins, Guards, Inferno Dragon, Inferno Tower, Mini P.E.K.K.A, Minion Horde, P.E.K.K.A, Skeleton Army, Skeletons, Tesla, Tombstone
+  Royal Hogs        : Arrows, Baby Dragon, Barbarian Barrel, Bomb Tower, Bomber, Bowler, Cannon, Dark Prince, Earthquake, Executioner, Fireball, Goblin Cage, Inferno Tower, Mega Knight, Tesla, The Log, Tombstone, Valkyrie, Wizard
+  Goblin Drill      : Arrows, Baby Dragon, Barbarian Barrel, Bomb Tower, Bomber, Bowler, Dark Prince, Earthquake, Executioner, Fireball, Mega Knight, The Log, Valkyrie, Wizard
+  Pekka Bridge Spam : Barbarians, Bomb Tower, Cannon, Goblin Cage, Goblin Gang, Goblins, Guards, Inferno Dragon, Inferno Tower, Minion Horde, Skeleton Army, Skeletons, Tesla, Tombstone
+  Bridge Spam       : Barbarians, Bomb Tower, Cannon, Goblin Cage, Goblin Gang, Goblins, Guards, Inferno Tower, Minion Horde, Skeleton Army, Skeletons, Tesla, Tombstone
+  Pekka             : Barbarians, Bats, Goblin Gang, Goblins, Guards, Inferno Dragon, Inferno Tower, Mega Minion, Minion Horde, Minions, Skeleton Army, Skeletons
+  Mega Knight       : Guards, Hunter, Inferno Dragon, Inferno Tower, Mighty Miner, Mini P.E.K.K.A, Minion Horde, P.E.K.K.A
+  Miner Control     : Bats, Guards, Knight, Mini P.E.K.K.A, Royal Ghost, Skeletons, Valkyrie
+  Sparky            : Electro Dragon, Electro Spirit, Electro Wizard, Freeze, Giant Snowball, Lightning, Rocket, Royal Delivery, Zap, Zappies
+  Three Musketeers  : Bowler, Executioner, Fireball, Lightning, Mega Knight, Poison, Rocket, Valkyrie
+
+Expert archetype priors (logit, + = row favoured): siege (X-Bow, Mortar) -1 vs heavy beatdown (Golem, Giant Beatdown, Lava/Balloon, Elixir Golem, Electro Giant), +1 vs bridge spam (Pekka Bridge Spam, Bridge Spam, Royal Hogs, Ram Rider); Golem -1 vs Pekka Bridge Spam / Pekka.
+Rule-based counter score (opponent advantage) = #opp cards countering my win condition - #my cards countering theirs + prior(opp vs me). Lava/Balloon counts anti-air cards beyond 2; Log Bait counts small spells beyond 1; Graveyard counts Poison twice; each count capped at 4.
