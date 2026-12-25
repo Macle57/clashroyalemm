@@ -24,3 +24,7 @@ Brackets are 95% Wilson intervals (exact Clopper–Pearson when a count is 0) un
 Runtime lines ("Total runtime …s") vary between runs. On the same machine every other line reproduces exactly from the
 release data; on another machine the matchup-model files can differ in the last printed digits. `tools/check_headlines.py`
 checks this. `ranked_modes.txt` comes from the `build` stage, which needs the raw cache.
+
+Rebuilding from the raw cache (`run.py build analyze`) gives slightly fuller opponent data than the released tables: the
+cache also holds responses from the later ranked crawl, which add 72 opponent profiles and one battle log. A few counts
+in `bots.txt` move (for example 48,827 to 48,899 profiles). `claims.txt` and all the headline numbers stay the same.
