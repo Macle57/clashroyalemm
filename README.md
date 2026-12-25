@@ -1,13 +1,17 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# clashRoyaleMM
 
-# Is Clash Royale matchmaking rigged?
+Fetches clash royale battle logs, runs some analysis scripts on them, to see if matchmaking is rigged and how many bots are there
+
+checkout: https://macle57.github.io/clashroyalemm/
+
+## About the study
 
 An audit of Clash Royale matchmaking with the official API: 67,045 Trophy Road battles, 35.6k Path of Legends
 battles, 14.1k Seasonal Trophy Road battles, and the game's own data files. It started as a check of an Instagram
 reel claiming that half of all ladder opponents are bots, and of a viral "Supercell support confirmed matchmaking
 targets 50% win rates" screenshot.
 
-**Site:** https://macle57.github.io/clashroyalemm/ · **Full write-up:** [REPORT.md](REPORT.md) ·
+**Full write-up:** [REPORT.md](REPORT.md) ·
 **Data:** [release `data-v1`](https://github.com/Macle57/clashroyalemm/releases/tag/data-v1)
 
 ## Findings
