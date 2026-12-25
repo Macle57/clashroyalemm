@@ -1,0 +1,22 @@
+# secrets
+token.txt
+.env
+*.token
+
+# environments
+.venv/
+__pycache__/
+*.pyc
+
+# data downloaded from the GitHub release or produced by the pipeline (too big for git)
+data/*
+!data/README.md
+!data/samples/
+logs/
+work/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

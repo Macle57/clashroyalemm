@@ -1,0 +1,225 @@
+RANKED / COMPETITIVE MODES: BOTS, STREAKS, RATING MECHANICS  (data pulled 2026-12-11, official API via proxy.royaleapi.dev)
+Brackets are 95% CIs (Wilson; exact Clopper-Pearson when a count is 0). Detail: ranked_bots.txt, ranked_streaks.txt, ranked_rating.txt, ranked_modes.txt.
+
+0. MODES (results/ranked_modes.txt lists every type/gameMode combination in the cache, 1.57M unique battles)
+- Path of Legends ("pol"): type pathOfLegend, gameMode Ranked1v1_NewArena (72000450) / Ranked1v1_NewArena2 (72000464),
+  leagueNumber 1-7. League 7 is the Elo league (startingTrophies = rating, real trophyChange). Leagues 1-6 are a step
+  ladder; the API shows no rating, the winner gets a fixed placeholder trophyChange=+30 and the loser none.
+  Matches ranked_leagues.csv templates 42-48 (7 leagues, IsEloBased only in league 7, CardLevelCap 16).
+  The season reset was Mon 2026-12-07 ~09:01 UTC.
+- Seasonal Trophy Road 14k+ ("seasonal"): type trail + gameMode Ladder (72000006), arenas SeasonalArenas_202612_Arena1
+  (14000) / Arena2 (14500). Its arena TIDs are TID_SEASONAL_DUAL_ARENA_*, so it is trails.toml [SeasonalDualTrophyRoad],
+  which has BotsEnabled=true. The plain [SeasonalTrophyRoad] block has BotsEnabled=false.
+- Royal Duel ("duel"): type competitiveDuel, gameMode Competitive_Multideck (72000513), quadDeckPick, best of 3. It is an
+  event trail with WinLoseNormal steps (startingTrophies 1-7, +1 per win) and BotsEnabled=false.
+- Other league-like trails (Chaos_1v1_Draft, MegaDraft, 2v2, Challenge_AllCards, Royale Roulette...) show no rating.
+  They were not analysed.
+
+1. SAMPLE
+- 2,282 focal players. Entry paths:
+  - 1,911 snowball (non-bot opponents met in ranked battles)
+  - 104 clan members (stratified clan sample from the ladder crawl, >=8k trophies)
+  - 17 PoL leaderboard players
+  - 250 ladder-crawl focal players whose cached logs held ranked battles
+  Entry paths are stored per player in data/ranked_crawl.sqlite (focal.entry/detail).
+- Unique battles (deduplicated, referrer battles removed): 35,630 PoL, 14,142 seasonal, 942 Royal Duel.
+  - PoL by league: L1 4,743 | L2 4,990 | L3 7,014 | L4 7,012 | L5 4,258 | L6 3,866 | L7 3,747.
+  - 1,618 focal players with PoL battles (current league: L1 321, L2 262, L3 332, L4 314, L5 164, L6 145, L7 81).
+  - 764 focal players with seasonal battles.
+- 98.5% of PoL battles and 97.5% of seasonal battles are from Dec 1-11.
+- Opponents:
+  - 44,942 distinct opponents; 17,241 profiles and 10,483 own battle logs fetched.
+  - Clanless opponents' profiles were always fetched (seasonal) or a 50-100% random sample (PoL, rate lowered mid-crawl).
+  - Clan-showing opponents were sampled at 15-35%.
+  - 3.1% of battles have an unlabelled opponent.
+- Crawl: ranked_crawl.py, <=4.5 req/s, about 34k requests. Everything is in the shared cache.
+  Opponent logs that were cached before a battle were refetched under an alias key ("...#r2"), so ladder entries were
+  never overwritten.
+
+2. BOTS
+Ground truth. The ladder rule (a battle missing from a short opponent log) does NOT carry over to ranked modes:
+- Seasonal bots keep their whole history. Their own logs hold up to 500 entries (1,748 of 1,824 at exactly 500).
+- Opponents not flagged by the fingerprint have logs of at most 46 entries (8,657 of 8,658; the maximum is 63).
+- The bot logs are 100% seasonal ladder and never show a clan. Median own-log win rate is 22%. 88% play at machine pace:
+  at least 3 battles/hour over at least 12 h, covering a median of 24 UTC hours of the day.
+- 86.2% [84.6-87.7] of these bots' battles ARE present in their own log, so pure reciprocity would call them human.
+Extended ground truth used here:
+- bot = transient-log bot (ladder rule) OR persistent-log bot (own log >60 entries, all one mode, never in a clan);
+- human = battle present, the log reaches back >24 h, and the log has <=60 entries.
+
+Signal check, seasonal (1,824 bots / 1,716 humans with profiles):
+
+| Signal | Recall on bots | False positives on humans |
+|---|---|---|
+| Ladder FINGERPRINT | 100% [99.8-100] | 0.0% [0-0.21] |
+| Per-battle agreement with ground truth | 100% (3,707/3,707) | |
+| No YearsPlayed badge | 100% | 0.9% |
+| Team Player = 0 | 100% | 1.9% |
+| Donations without ever being in a clan | 100% | 0.0% |
+| expLevel at the King Tower minimum | 100% | 2.9% |
+| Own log >=100 entries | 99.9% | 0% |
+| Own-log win rate <35% | 94% | 0.7% |
+| Short transient log (the ladder bot sign) | 0% | |
+
+- What differs from ladder bots: the seasonal bots are all King Tower 16 at exp 75 (the minimum for KT16), and their
+  logs persist instead of vanishing.
+- Path of Legends: 712 reciprocity-labelled humans. 0 fingerprint hits, 0 battles missing from a short log, and no
+  oversized logs.
+- An opponent showing a clan in the battle was never a bot: 0/11,671 [0-0.03%].
+
+Bot share per mode:
+- Path of Legends: 0 / 34,152 labelled battles = 0.00%, upper 95% bound 0.011%.
+  - Per league, upper bounds: L1 0.08%, L2 0.08%, L3 0.06%, L4 0.06%, L5 0.09%, L6 0.10%, L7 0.10%.
+  - League 7 per 200-rating band: 0 in every band (1,600-1,799: 0/1,230, upper bound 0.30%).
+- Royal Duel: 0/869 (upper bound 0.42%).
+- Seasonal 14k+: 14.4% [13.8-15.0] (2,035/14,140). Mean of per-player shares: 13.0%.
+  - Concentrated near the floor:
+
+| Starting trophies | Bot share |
+|---|---|
+| 14,000-14,099 | 29.0% [27.7-30.4] |
+| 14,100-14,249 | 9.3% |
+| 14,250-14,499 | 5.3% |
+| 14,500-14,749 (realm 2) | 9.5% |
+| 14,750-14,999 | 5.2% |
+| 15,000+ | 0/44 |
+
+  - Bots play weaker decks (-0.14 levels vs the focal player; humans -0.02).
+  - The focal player wins 84% of bot battles against an Elo expectation of 49%.
+  - 1,878 distinct bot accounts; at most 3 meetings with any one.
+- Verdict: no bots in Path of Legends or Royal Duel (upper bound around 0.01%), consistent with BotsEnabled=false.
+  Bots are present on the Seasonal Dual Trophy Road, matching BotsEnabled=true.
+
+3. STREAKS
+Method:
+- A streak is counted within the mode in the player's own log. Battles with censored streaks are excluded.
+- Within-player estimates use OLS with player fixed effects and SEs clustered by player; the reference is "after 1 win".
+- Win rates after streaks are corrected for the within-sequence (Miller-Sanjurjo) bias with a permutation null: 100
+  within-player shuffles.
+
+a) Bot share vs streak
+- PoL and Royal Duel: no bots after any streak (e.g. PoL after 5+ losses 0/856, upper bound 0.43%).
+- Seasonal: strong dependence, like the ladder.
+
+| Seasonal | L5+ | L3-4 | L2 | L1 | W1 | W2 | W3-4 | W5+ |
+|---|---|---|---|---|---|---|---|---|
+| Raw bot share | 53.7% | 35.8% | 26.2% | 16.6% | 13.7% | 8.3% | 3.1% | 1.0% |
+
+  - Within-player linear probability vs W1, band-controlled: L5+ +34pp [24-44], L3-4 +18pp [14-22], L2 +11pp [8-13],
+    L1 +2.9pp [1.3-4.5], W3-4 -7pp, W5+ -5pp.
+  - Conditional logit odds ratios: L5+ 7.6 [4.4-13.2], L3-4 2.9, L2 2.2, L1 1.32 [1.13-1.54], W2 0.61, W3-4 0.24,
+    W5+ 0.12 [0.05-0.30].
+
+b) Opponent strength vs streak (within-player, vs W1)
+- PoL leagues 1-6 (27,690 battles, 1,426 players):
+  - Deck level difference: L5+ +0.027 lv [0.003-0.050], W5+ +0.019. That is under 1/30 of a level.
+  - King Tower difference: all within ±0.01.
+  - Opponent career win rate: L5+ -0.7pp, W5+ +1.0pp. Opponents get slightly better after wins and slightly worse after
+    losses, as a step ladder should.
+  - Opponent best-ever league: no pattern.
+- PoL league 7 (3,245 battles, 245 players):
+  - Rating difference: L5+ -1.9 [-9.5, +5.7], W2 +2.7 [0.5, 4.8]. Elo matching is tight (median |diff| 1, p99 90).
+  - Deck level and King Tower: ~0.
+- Seasonal (11,874 battles, 655 players):
+  - Rating difference: within ±1.2 trophies.
+  - Deck level: opponents are weaker after losing streaks (L5+ -0.06 lv). This is the bot effect; for humans only it is
+    -0.05 [-0.11, +0.01].
+  - King Tower: ~0.
+- Card level cap: PoL decks are effectively maxed (mean deck level 15.85-15.99 in every league), and no cap below 16 applies:
+  - In battles where the decks are equal after capping at 15 but differ uncapped, the uncapped-stronger side won 60.8%
+    vs 47.0%.
+  - In a logit, the uncapped difference is significant (coef 1.12, p=2e-36) and the capped one is not (0.09, p=0.70).
+  - This is consistent with CardLevelCap=16 in templates 42-48.
+- Verdict: no sign that ranked matchmaking gives stronger opponents after losses or weaker ones after wins.
+
+c) Win rate after streaks vs what is expected
+- PoL league 7 vs Elo expectation (no fixed effects, since Elo conditions on rating):
+  - After losses the residual is -2 to -6pp (L2 -5.8 [-10.7, -0.9]); after W3-4 it is -7.6 [-13.8, -1.3].
+  - Vs W1, no category differs significantly except L2 (-5.8 [-11.6, -0.1]). There is no consistent pattern: after win
+    streaks players also do slightly worse than Elo.
+- PoL leagues 1-6 (no rating), bias-corrected within-player:
+  - L5+ -6.6pp and L3-4 -4.7pp, both outside the permutation null band (±3.5 / ±2.7).
+  - L2/L1/W2 about -1.5pp (borderline); W3+ ~0.
+  - So after 3+ losses players lose somewhat more than an exchangeable sequence predicts.
+  - The step ladder should push the other way: after losses you sit at a lower step, against slightly weaker opponents.
+  - Measured opponent strength (deck level, King Tower, opponent win rate) does not explain it, so it points to
+    player-side persistence (tilt, fatigue, deck experiments, form). Matchmaking is not supported as the cause by these
+    data.
+  - Deck-matchup effects (counter-matchmaking) are untested here and left to the matchup model.
+- Seasonal vs Elo:
+  - Overall residual is +6 to +11pp; the rating system does not account for bot battles.
+  - Vs W1, after losses the residual is +1.4 to +4.1pp (n.s.), explained by more bots after losses.
+  - Bias-corrected within-player: all within the null band.
+
+4. RATING MECHANICS
+- PoL league 7:
+  - trophyChange == trunc(60*(S - E)) with E = 1/(1+10^((Ro-Rf)/400)): 3,747/3,747 = 100% [99.9-100].
+  - Symmetric in 100% of battles. Confirms K_FACTOR=60 and truncation toward zero.
+  - No draws observed. No gated or small wins (0/1,766 at <=+12).
+  - |rating difference| <=150 in 100% of battles (median 1): consistent with MatchmakingMaxScoreDelta 150.
+- Seasonal ladder:
+  - trophyChange == trunc(60*(S - E)): 99.1% [98.9-99.3] (13,759/13,882).
+  - Of the 123 mismatches, all but a few are losses cut off by a realm floor (DemoteTrophyLimit 14,000 / 14,500).
+  - Small (gated) wins: 0/8,352 (upper bound 0.04%). RequiredKingLevel is 1 for both seasonal arenas, so there is no
+    King-Tower gating. The focal players' towers are KT15-16 anyway.
+- PoL leagues 1-6:
+  - A simulation from the season reset with the datamined steps (league starts 0/11/22/33/43/53/63 wins, -1 step per
+    loss) predicts the league of 98.1% [97.5-98.5] of 2,830 battles, and of 91% of 198 players completely.
+  - This needs the SeasonResetWinMultiplier (x4/x5/x6 for players who ended last season in league 5/6/7, falling by 1
+    per win, unchanged on a loss) and no demotion below the start of leagues 1-3.
+  - Without the multiplier the prediction drops to 45.1%.
+  - Promotions always follow a win (903/903).
+  - Demotions were seen only from league 2 to 1 (15); none from leagues 3-6.
+- Gating analogous to the ladder King-Tower gating: none in any ranked mode (0 small wins in either PoL league 7 or the
+  seasonal ladder). PoL leagues 1-6 show no trophy numbers that could carry gating.
+- RANKED_DRAW_SCORE_PENALTY_PERCENT could not be tested: there were no draws in rated battles.
+- RANKED_WIN_MULTIPLIER_* is confirmed indirectly by the simulation (decrease 1 per win, 0 per loss).
+
+5. CAVEATS
+- Snowball-heavy sample (84% of focal players). Strata are filled roughly evenly by league rather than weighted by
+  population.
+- Opponents' profile and log sampling rates changed mid-crawl; each rate was random within its period.
+- PoL leagues 1-6 expose no rating or step, so within-league position is unobserved. Opponent strength there is measured
+  only by deck level, King Tower and profile skill proxies.
+- King Tower comes from current profiles. Nearly everyone is KT16, so it carries almost no signal.
+- Streaks count only battles in the same mode inside the ~30-40-entry log. Interleaved other modes are ignored.
+- The persistent-log ground truth for seasonal bots is a log-storage anomaly plus behavioural evidence (one mode, no
+  clan, 22% win rate, machine pace), not a direct confirmation from the server.
+- Royal Duel is small (942 battles) and mostly an event from mid-November.
+
+6. HAND-OFF TABLE: data/ranked_battles.parquet
+- 51,974 rows (one per focal player × battle, all ranked modes), 112 columns.
+- Every column of the ladder battles.parquet from build.py is present with the same meaning:
+  - Identity and timing: focal, f_tag, entry, referrer, battleTime, t (unix UTC), log_fetched, idx (index within the
+    mode's sequence), n_lad_in_log (= battles of this mode in the log), arena (rawName).
+  - Trophies: f_start / o_start (startingTrophies: seasonal trophies, PoL L7 Elo rating, duel steps; NaN in PoL L1-6),
+    f_change / o_change, f_crowns / o_crowns, result (1/0/0.5).
+  - Profile and clan: f_kt_now, f_exp_now, f_clan, o_tag, o_name, o_clan, o_clan_name.
+  - Tower and elixir: f_kthp / o_kthp, f_elixir_leaked / o_elixir_leaked.
+  - Decks, for f_ and o_: avg_lvl, min_lvl, max_lvl, lvl_spread (after the mode's card cap; PoL cap 16 = no-op), n_evo,
+    n_hero, deck (sorted card names joined by "|"), cards (list of (name, evolutionLevel 0/1/2, normalised level =
+    level + 16 - maxLevel)), elixir.
+  - Battle bookkeeping: recip, bkey (battleTime|sorted tag pair), is_referrer_battle, dup (keep ~dup for unique battles).
+- Added columns:
+  - Mode: mode (pol / seasonal / duel), type, gm_name, gm_id, league (PoL league 1-7), deckSelection, eventTag, card_cap,
+    stratum.
+  - Log position: n_mode_in_log, idx_all, n_log, prev_mode_any.
+  - Deck extras, for f_ and o_: avg_lvl_raw, avg_lvl_cap15, cards_star (star levels aligned with cards), support (tower
+    troop), support_lvl.
+  - Battle extras: f_pthp / o_pthp, f_global_rank / o_global_rank, n_rounds (duel).
+  - Opponent profile: o_pol_league_now, o_pol_rating_now, o_pol_best_league, o_kt_now, o_wl.
+  - Opponent log: ol_hours_cov, ol_per_h, ol_wr, ol_span_h, a_* log signals, age_h, span_h.
+  - Bot labels: o_bot (1 bot / 0 human / NaN unlabelled), label_method, truth, truth_recip_only.
+  - Strength differences: kt_diff, lvl_diff, lvl_diff_raw, lvl_diff_cap15, rating_diff (o - f; seasonal and PoL L7),
+    elo_E.
+  - Streaks: streak_sign, streak_len, streak_censored, streak_cat (L5+..W5+), streak_signed, prev_result, prev_bot.
+- The full dtype list is in results/ranked_columns.txt. Companion tables: data/ranked_opps.parquet (per opponent),
+  data/ranked_focal.parquet (per focal player, including pol_league_now / last / best).
+
+7. FILES
+- pipeline/: ranked_modes.py, ranked_crawl.py, ranked_build.py, ranked_analyze.py (environment: requirements.txt).
+- results: ranked_modes.txt, ranked_bots.txt, ranked_streaks.txt, ranked_rating.txt, ranked_columns.txt,
+  ranked_report.txt.
+- data: ranked_battles.parquet, ranked_battles_raw.parquet, ranked_opps.parquet, ranked_focal.parquet, ranked_crawl.sqlite;
+  cache.sqlite (shared).
+- logs: written to logs/ by pipeline/run.py (not committed).

@@ -1,0 +1,30 @@
+# Archetype-pair interaction (counter) terms, human-vs-human, logit and pp around 50%
+Fold mean [min..max over 5 folds]; positive = row archetype gains beyond the two archetypes' overall strengths.
+
+  Log Bait                     vs Bridge Spam                  +0.077 [+0.059..+0.094] (~+1.9 pp)  n_human=256
+  Giant Beatdown               vs Log Bait                     +0.069 [+0.036..+0.083] (~+1.7 pp)  n_human=403
+  Mega Knight                  vs Bridge Spam                  +0.067 [+0.044..+0.085] (~+1.7 pp)  n_human=257
+  Hog Cycle                    vs Hybrid                       +0.064 [+0.058..+0.073] (~+1.6 pp)  n_human=699
+  Hog Midrange                 vs Giant Beatdown               +0.063 [+0.054..+0.077] (~+1.6 pp)  n_human=264
+  Hybrid                       vs Mega Knight                  +0.062 [+0.051..+0.078] (~+1.5 pp)  n_human=1242
+  Bridge Spam                  vs Undefined (no win condition) +0.061 [+0.046..+0.096] (~+1.5 pp)  n_human=358
+  Log Bait                     vs Hybrid                       +0.058 [+0.042..+0.071] (~+1.4 pp)  n_human=1233
+  Lava/Balloon                 vs Mega Knight                  +0.052 [+0.031..+0.081] (~+1.3 pp)  n_human=461
+  Electro Giant                vs Hybrid                       +0.052 [+0.037..+0.069] (~+1.3 pp)  n_human=188
+  Bridge Spam                  vs Giant Beatdown               +0.052 [+0.027..+0.067] (~+1.3 pp)  n_human=538
+  Hybrid                       vs Undefined (no win condition) +0.052 [+0.023..+0.108] (~+1.3 pp)  n_human=702
+  Mega Knight                  vs Elixir Golem                 +0.049 [+0.035..+0.057] (~+1.2 pp)  n_human=291
+  Hybrid                       vs Miner Control                +0.049 [+0.036..+0.060] (~+1.2 pp)  n_human=100
+  Miner Control                vs Hog Cycle                    +0.047 [+0.038..+0.049] (~+1.2 pp)  n_human=49
+  Mega Knight                  vs Hog Midrange                 +0.045 [+0.031..+0.063] (~+1.1 pp)  n_human=377
+  Hog Midrange                 vs Lava/Balloon                 +0.042 [+0.020..+0.058] (~+1.0 pp)  n_human=169
+  Undefined (no win condition) vs Giant Beatdown               +0.040 [+0.022..+0.062] (~+1.0 pp)  n_human=628
+  Giant Beatdown               vs X-Bow                        +0.040 [+0.031..+0.046] (~+1.0 pp)  n_human=75
+  Log Bait                     vs Hog Midrange                 +0.039 [+0.017..+0.054] (~+1.0 pp)  n_human=385
+  Bridge Spam                  vs Hog Midrange                 +0.036 [+0.019..+0.046] (~+0.9 pp)  n_human=150
+  Royal Giant                  vs Royal Hogs                   +0.035 [+0.031..+0.044] (~+0.9 pp)  n_human=85
+  Hog Cycle                    vs Royal Hogs                   +0.035 [+0.027..+0.048] (~+0.9 pp)  n_human=224
+  Royal Hogs                   vs Miner Control                +0.035 [+0.023..+0.044] (~+0.9 pp)  n_human=38
+  X-Bow                        vs Log Bait                     +0.034 [+0.003..+0.061] (~+0.9 pp)  n_human=159
+
+SD of interaction terms over pairs: 0.021 logit; share of pairs whose sign agrees in all 5 folds: 0.60

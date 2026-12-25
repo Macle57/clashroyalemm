@@ -1,0 +1,18 @@
+[   0.0-   5.5] I reverse engineered Clash Royale to see if their matchmaking is rigged, and it is but not in the way you might expect.
+[   5.5-  12.0] Clash Royale uses bots as real players in 50% of the 60,000 matches I analyzed from their API.
+[  12.0-  18.0] And these bots, which are indistinguishable from real people, have been trained on 70 million replay frames from real matches.
+[  18.0-  22.5] However, these bots are also designed to lose, and they're made like this for two reasons.
+[  22.5-  29.0] First, if they detect that you're losing too much, they want you to keep playing so they can make up to 75% of your matches against bots.
+[  29.0-  32.5] But interestingly, they also send the most bots to players who upgrade the most.
+[  32.5-  41.0] Players whose card strength was far past their trophies got bots 75% of the time, while players whose card strength was behind only got bots 40% of the time.
+[  41.0-  48.5] And the logic is that when you upgrade, you win more and you feel like the upgrade worked, even though most of those wins are just against bots designed to lose.
+[  48.5-  55.0] However, if you're good enough to climb the trophy ladder without upgrading, they match you against difficult players with stronger cards.
+[  55.0-  59.0] And across all the matches that I analyzed, those players average 0 trophies a battle.
+[  59.0-  68.0] And if you aren't upgrading enough cards relative to your trophies, a setting called K-Factor Gated will pay you 5 trophies per win instead of 30, even though your opponent loses 30 anyways.
+[  68.0-  72.0] In addition to forcing you to upgrade, the bots can actually hide which cards are worth upgrading.
+[  72.0-  77.5] For example, barbarians win about 80% of the time against bots, but only 40% against real people.
+[  77.5-  82.5] That makes them one of the worst cards in the game, right next to Elixir Golem, Royal Hogs, and Goblin Drill.
+[  82.5-  90.5] However, when I analyzed the data without the bots, the cards doing the best against real people are the Evolved Electro Dragon, Evolved Zap, and Rascals.
+[  90.5-  92.5] And even some of the card upgrades aren't worth it.
+[  92.5- 100.5] While evolutions do beat the normal version of their card 38 out of 41 times, hero versions lost to the normal version of their card 12 out of 15 times.
+[ 100.5- 104.0] I hope you enjoyed the breakdown and let me know in the comments what app you'd like to see next.
